@@ -1,0 +1,4379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#e0f2fe" />
+  <title>AeroFocus｜雲端學習航站</title>
+  <style>
+    :root {
+      --cream-bg: #fffdf9;
+      --card-bg: rgba(255, 253, 249, 0.9);
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --sky-primary: #38bdf8;
+      --sky-deep: #0284c7;
+      --sky-soft: #e0f2fe;
+      --sun-yellow: #fef3c7;
+      --sun-gold: #f59e0b;
+      --mint-soft: #d1fae5;
+      --mint-deep: #059669;
+      --pink-soft: #ffe4e6;
+      --pink-deep: #e11d48;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #bae6fd;
+      color: var(--text-dark);
+      font-family: "Quicksand", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      user-select: none;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    canvas.bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ================= 首頁：亮色可愛雲端學習航站 ================= */
+    #airportScreen {
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .airport-header {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + var(--safe-top)) 16px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      padding: 5px 14px 5px 7px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(14, 116, 144, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #60a5fa);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--sky-deep);
+      letter-spacing: 0.6px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cute-icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 14px;
+      border: 1.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      color: var(--text-dark);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(14, 116, 144, 0.12);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .cute-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* 頂部機長廣播列 */
+    .broadcast-wrap {
+      position: relative;
+      z-index: 3;
+      padding: 4px 16px 8px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .captain-broadcast {
+      width: 100%;
+      max-width: 960px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1.5px solid #ffffff;
+      border-radius: 18px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(14, 116, 144, 0.1);
+      backdrop-filter: blur(10px);
+      font-size: 12.5px;
+    }
+
+    .broadcast-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .broadcast-tag {
+      background: var(--sun-yellow);
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .broadcast-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .info-chip {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .info-chip.streak {
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+    }
+
+    .info-chip.countdown-goal {
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+    }
+
+    /* 主內容網格 */
+    .airport-main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 16px calc(24px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .terminal-grid {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .terminal-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+      }
+    }
+
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cute-card {
+      background: var(--card-bg);
+      border: 2px solid #ffffff;
+      border-radius: 26px;
+      padding: 16px 18px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 34px rgba(15, 76, 117, 0.12);
+    }
+
+    /* 實體感 Check-in 櫃檯插畫場景 */
+    .checkin-booth-scene {
+      width: 100%;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 68%, #fef3c7 68%, #fde68a 100%);
+      border: 2px solid #bae6fd;
+      padding: 10px 12px 0;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .checkin-booth-scene svg {
+      width: 100%;
+      height: auto;
+      max-height: 132px;
+      display: block;
+    }
+
+    .booth-float-plane {
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .resume-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: var(--mint-soft);
+      border: 1.5px solid #6ee7b7;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #065f46;
+    }
+
+    .resume-banner.show {
+      display: flex;
+    }
+
+    .resume-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-pill {
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 16px;
+      padding: 9px 13px;
+    }
+
+    .stat-pill.warm {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .stat-pill-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-pill-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 航程目的地（科目/內容輸入） */
+    .subject-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .subject-input {
+      flex: 1;
+      height: 38px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .subject-input:focus {
+      border-color: var(--sky-primary);
+    }
+
+    .subject-tags {
+      display: flex;
+      gap: 5px;
+    }
+
+    .subj-chip {
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--text-muted);
+      padding: 0 9px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subj-chip:hover {
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+      border-color: #7dd3fc;
+    }
+
+    /* 計時模式切換 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .mode-tab span.sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--sky-deep);
+      box-shadow: 0 4px 10px rgba(14, 116, 144, 0.12);
+    }
+
+    .countdown-picker {
+      display: none;
+      margin-bottom: 12px;
+      padding: 11px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+    }
+
+    .countdown-picker.show {
+      display: block;
+    }
+
+    .time-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .time-field {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .time-field input {
+      width: 60px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px solid #bae6fd;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 19px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .time-field span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .preset-chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      background: var(--sky-soft);
+      border-color: var(--sky-primary);
+    }
+
+    /* 視角選擇卡片 */
+    .view-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .view-card {
+      border-radius: 16px;
+      padding: 9px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      color: var(--text-dark);
+    }
+
+    .view-card.active {
+      border-color: var(--sky-primary);
+      background: #f0f9ff;
+      box-shadow: 0 5px 14px rgba(56, 189, 248, 0.16);
+    }
+
+    .view-thumb {
+      width: 100%;
+      height: 44px;
+      border-radius: 11px;
+      margin-bottom: 6px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb-topdown {
+      background: linear-gradient(180deg, #b58c6c 0%, #8e7463 50%, #645b58 100%);
+    }
+
+    .thumb-window {
+      background: #334155;
+    }
+
+    .thumb-window-pane {
+      width: 30px;
+      height: 36px;
+      border-radius: 12px;
+      border: 2.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #60a5fa 0%, #e0f2fe 55%, #8b7355 100%);
+    }
+
+    .view-card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .view-card-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* 櫃檯列印登機證按鈕 */
+    .takeoff-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.34);
+      transition: transform 0.15s ease;
+    }
+
+    .takeoff-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= 右側小卡：飛機觀景窗 + 航班看板 + 隨身行李 ================= */
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .board-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .board-badge {
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 飛機觀景窗卡片 */
+    .window-widget {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fffbeb 100%);
+    }
+
+    .cabin-porthole {
+      width: 82px;
+      height: 104px;
+      border-radius: 34px;
+      border: 5px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(14, 116, 144, 0.18), inset 0 3px 8px rgba(0, 0, 0, 0.22);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: background 0.5s ease;
+    }
+
+    .cabin-porthole.day {
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #ffffff 100%);
+    }
+
+    .cabin-porthole.sunset {
+      background: linear-gradient(180deg, #6366f1 0%, #f472b6 52%, #fde047 100%);
+    }
+
+    .cabin-porthole.night {
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 65%, #312e81 100%);
+    }
+
+    .porthole-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      animation: driftCloud 7s linear infinite;
+    }
+
+    @keyframes driftCloud {
+      0% { transform: translateX(85px); }
+      100% { transform: translateX(-65px); }
+    }
+
+    .porthole-star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fef08a;
+      display: none;
+      animation: twinkle 1.8s infinite alternate;
+    }
+
+    .cabin-porthole.night .porthole-star {
+      display: block;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    .porthole-wing {
+      position: absolute;
+      bottom: 8px;
+      right: -8px;
+      width: 56px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      transform: rotate(-18deg);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .window-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .window-info h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .window-info p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .weather-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .weather-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-dark);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .weather-btn.active {
+      background: var(--sky-primary);
+      border-color: var(--sky-primary);
+      color: #ffffff;
+    }
+
+    /* 航班動態看板 */
+    .flight-board {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .flight-board-head {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr 1fr;
+      padding: 7px 12px;
+      background: #e0f2fe;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--sky-deep);
+    }
+
+    .board-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr 1fr;
+      align-items: center;
+      padding: 8px 12px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 12px;
+    }
+
+    .board-row:first-child {
+      border-top: none;
+    }
+
+    .board-flight-code {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    .board-flight-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .board-time {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board-right-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .board-status {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      color: var(--mint-deep);
+    }
+
+    .board-relaunch {
+      border: none;
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .board-empty {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 隨身行李清單 */
+    .luggage-tag-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #bae6fd;
+      border: 2px solid #7dd3fc;
+      display: inline-block;
+    }
+
+    .todo-input-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .todo-input {
+      flex: 1;
+      height: 36px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      padding: 0 11px;
+      font-size: 12.5px;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .todo-add-btn {
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--sun-yellow);
+      color: #b45309;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .todo-check {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .todo-item.done .todo-check {
+      background: #10b981;
+      border-color: #10b981;
+    }
+
+    .todo-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .todo-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stamp-ok {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--mint-deep);
+      border: 1.5px solid var(--mint-deep);
+      padding: 1px 5px;
+      border-radius: 5px;
+      transform: rotate(-6deg);
+    }
+
+    .mini-fly-btn {
+      border: none;
+      background: var(--sky-soft);
+      color: var(--sky-deep);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mini-del-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      width: 22px;
+      height: 22px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* ================= 登機證列印與蓋章撕票動畫層 ================= */
+    #boardingPassOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #boardingPassOverlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .printer-slot {
+      width: min(360px, 90vw);
+      height: 14px;
+      background: #1e293b;
+      border-radius: 999px;
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+      margin-bottom: -7px;
+      z-index: 2;
+    }
+
+    .boarding-pass-card {
+      width: min(340px, 86vw);
+      background: #fffdf9;
+      border-radius: 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      overflow: visible;
+      position: relative;
+      transform: translateY(-45px) scale(0.92);
+      opacity: 0;
+    }
+
+    #boardingPassOverlay.show .boarding-pass-card {
+      animation: printTicketSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes printTicketSlide {
+      0% { transform: translateY(-55px) scale(0.92); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .bp-top {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #ffffff;
+      padding: 14px 18px;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bp-airline {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .bp-class {
+      font-size: 10px;
+      background: rgba(255, 255, 255, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .bp-body {
+      padding: 16px 18px 14px;
+      position: relative;
+    }
+
+    .bp-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .bp-code {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text-dark);
+      letter-spacing: 1px;
+    }
+
+    .bp-city {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bp-plane-mid {
+      color: var(--sky-primary);
+      font-size: 20px;
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f0f9ff;
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+
+    .bp-field-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .bp-field-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bp-stamp {
+      position: absolute;
+      right: 16px;
+      bottom: 10px;
+      border: 3px solid #e11d48;
+      color: #e11d48;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 10px;
+      letter-spacing: 1px;
+      background: rgba(255, 228, 230, 0.88);
+      transform: scale(2.4) rotate(-14deg);
+      opacity: 0;
+    }
+
+    #boardingPassOverlay.stamped .bp-stamp {
+      animation: stampSlam 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+    }
+
+    .bp-perforation {
+      position: relative;
+      height: 18px;
+      background: #fffdf9;
+      display: flex;
+      align-items: center;
+    }
+
+    .bp-perforation::before,
+    .bp-perforation::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.52);
+    }
+
+    .bp-perforation::before { left: -9px; }
+    .bp-perforation::after { right: -9px; }
+
+    .bp-dash-line {
+      width: 100%;
+      border-top: 2px dashed #cbd5e1;
+      margin: 0 12px;
+    }
+
+    .bp-stub {
+      background: #fef3c7;
+      padding: 12px 18px 14px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transform-origin: top left;
+    }
+
+    #boardingPassOverlay.torn .bp-stub {
+      animation: tearOffStub 0.55s ease-in forwards;
+    }
+
+    @keyframes tearOffStub {
+      0% { transform: rotate(0deg) translateY(0); opacity: 1; }
+      100% { transform: rotate(11deg) translateY(38px); opacity: 0; }
+    }
+
+    .bp-barcode {
+      height: 24px;
+      width: 120px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1e293b 0px, #1e293b 2px,
+        transparent 2px, transparent 5px,
+        #1e293b 5px, #1e293b 9px,
+        transparent 9px, transparent 11px
+      );
+      opacity: 0.78;
+    }
+
+    .bp-stub-text {
+      font-size: 11px;
+      font-weight: 800;
+      color: #b45309;
+    }
+
+    /* ================= 跑道與塔台過場動畫 ================= */
+    #transitionOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #071022;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: calc(56px + var(--safe-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      overflow: hidden;
+    }
+
+    #transitionOverlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .transition-hud {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 13px 22px;
+      border-radius: 18px;
+      background: rgba(9, 15, 29, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+
+    .transition-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: #38bdf8;
+    }
+
+    .transition-text {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      color: #f8fafc;
+    }
+
+    /* ================= 飛行計時主畫面（保留原本樣式 + 全螢幕鍵） ================= */
+    #flightScreen {
+      z-index: 20;
+      background: #0a101d;
+    }
+
+    .flight-hud {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .flight-fs-btn {
+      position: absolute;
+      top: calc(18px + var(--safe-top));
+      right: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .hud-left {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      max-width: 66%;
+    }
+
+    .focus-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: -6px;
+    }
+
+    .hud-label {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.84);
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    .hud-main-time {
+      font-size: clamp(34px, 8vw, 56px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .hud-today-time {
+      font-size: clamp(20px, 4.5vw, 28px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    .hud-right-timeline {
+      position: absolute;
+      right: 22px;
+      top: 46%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .timeline-track-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-track {
+      position: relative;
+      width: 11px;
+      height: min(240px, calc(100vh - 175px));
+      min-height: 110px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    .timeline-segment {
+      width: 100%;
+      transition: height 0.4s ease;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .timeline-segment:first-child {
+      border-bottom-left-radius: 999px;
+      border-bottom-right-radius: 999px;
+    }
+
+    .timeline-plane-marker {
+      position: absolute;
+      right: -6px;
+      bottom: 6%;
+      transform: translateY(50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: bottom 0.4s ease;
+      white-space: nowrap;
+    }
+
+    .timeline-24h-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-plane-icon {
+      width: 22px;
+      height: 22px;
+      color: #ffffff;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+    }
+
+    .timeline-caption {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .pause-btn {
+      position: absolute;
+      right: 22px;
+      bottom: calc(20px + var(--safe-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    .arrival-banner {
+      position: absolute;
+      left: 50%;
+      bottom: calc(92px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(16px);
+      padding: 16px 22px;
+      border-radius: 20px;
+      text-align: center;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      width: min(320px, 86vw);
+    }
+
+    .arrival-banner.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .arrival-banner h3 { font-size: 16px; margin-bottom: 6px; }
+    .arrival-banner p { font-size: 13px; color: rgba(226, 232, 240, 0.8); margin-bottom: 14px; }
+    .arrival-btn {
+      border: none;
+      background: #0ea5e9;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= 彈出視窗（飛行護照 & 哩程本 / 設定） ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.44);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      background: var(--cream-bg);
+      border: 2.5px solid #ffffff;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(15, 76, 117, 0.22);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, #e0f2fe, #fef3c7);
+      border-bottom: 1.5px solid #ffffff;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      border: none;
+      background: #ffffff;
+      color: var(--text-dark);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .passport-mileage-card {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.25);
+    }
+
+    .pm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .pm-km {
+      font-size: 26px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pm-next {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pm-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pm-bar-fill {
+      height: 100%;
+      background: #fde047;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stamp-badge {
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      opacity: 0.55;
+      transition: all 0.25s ease;
+    }
+
+    .stamp-badge.unlocked {
+      opacity: 1;
+      background: #fffbeb;
+      border: 2px solid #fbbf24;
+      transform: rotate(-1.5deg);
+    }
+
+    .stamp-icon {
+      font-size: 22px;
+      margin-bottom: 3px;
+    }
+
+    .stamp-city {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .stamp-req {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .heatmap-box {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      background: #f1f5f9;
+    }
+
+    .heat-cell.l1 { background: #bae6fd; }
+    .heat-cell.l2 { background: #38bdf8; }
+    .heat-cell.l3 { background: #0284c7; }
+    .heat-cell.l4 { background: #f59e0b; }
+
+    .setting-group {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .setting-group-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--sky-deep);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setting-info h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
+    .setting-info p { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    .action-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-dark);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .action-btn.primary { background: var(--sky-primary); border-color: transparent; color: #ffffff; }
+    .action-btn.danger { background: var(--pink-soft); border-color: #fecdd3; color: var(--pink-deep); }
+
+    .cloud-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f0f9ff;
+      border: 1.5px dashed #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sky-deep);
+    }
+
+    .badge-offline {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      border-radius: 15px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-color {
+      width: 9px;
+      height: 32px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .history-meta h4 { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+    .history-meta p { font-size: 11px; color: var(--text-muted); }
+    .history-duration { font-size: 13.5px; font-weight: 800; color: var(--sky-deep); }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .goal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-form input {
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 65;
+      background: rgba(30, 41, 59, 0.94);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 首頁：亮色可愛雲端學習航站 ================= -->
+  <section id="airportScreen" class="screen active">
+    <canvas id="airportCanvas" class="bg-canvas"></canvas>
+
+    <header class="airport-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AeroFocus</div>
+          <div class="brand-sub">雲端學習航站</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="cute-icon-btn" id="homeFullscreenBtn" title="切換全螢幕" aria-label="切換全螢幕">
+          <svg class="fs-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+        <button class="cute-icon-btn" id="openHistoryBtn" title="飛行護照與哩程" aria-label="飛行護照">
+          <span>🛂 護照</span>
+        </button>
+        <button class="cute-icon-btn" id="openSettingsBtn" title="設定" aria-label="設定">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 頂部機長廣播列 -->
+    <div class="broadcast-wrap">
+      <div class="captain-broadcast">
+        <div class="broadcast-left">
+          <span class="broadcast-tag">📢 機長廣播</span>
+          <span id="broadcastGreeting">歡迎登機！祝你今天航程專注順利</span>
+        </div>
+        <div class="broadcast-pills">
+          <span class="info-chip streak" id="streakBadge">🔥 連續 0 天</span>
+          <span class="info-chip countdown-goal" id="goalCountdownBtn" title="點擊設定重要日期倒數">🎯 設定目標倒數</span>
+        </div>
+      </div>
+    </div>
+
+    <main class="airport-main">
+      <div class="terminal-grid">
+        <!-- 左側：實體感 Check-in 報到櫃檯主卡 -->
+        <div class="cute-card">
+          <div class="checkin-booth-scene" aria-hidden="true">
+            <svg viewBox="0 0 440 142" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g class="booth-float-plane">
+                <path d="M58 28 Q68 20 80 26 Q92 22 98 32 Q105 38 94 42 L56 42 Q48 38 58 28 Z" fill="#ffffff" opacity="0.9"/>
+                <path d="M365 24 L384 29 L365 34 L369 29 Z" fill="#0284c7" opacity="0.75"/>
+              </g>
+              <line x1="155" y1="0" x2="155" y2="14" stroke="#64748b" stroke-width="2.5"/>
+              <line x1="285" y1="0" x2="285" y2="14" stroke="#64748b" stroke-width="2.5"/>
+              <rect x="132" y="12" width="176" height="24" rx="12" fill="#f59e0b"/>
+              <text x="220" y="28" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" letter-spacing="1.2">✈ CHECK-IN 報到櫃檯</text>
+
+              <!-- 可愛小熊機長地勤人員 -->
+              <circle cx="204" cy="56" r="6" fill="#d97706"/>
+              <circle cx="236" cy="56" r="6" fill="#d97706"/>
+              <circle cx="220" cy="68" r="18" fill="#f59e0b"/>
+              <ellipse cx="220" cy="72" rx="9" ry="7" fill="#fef3c7"/>
+              <circle cx="213" cy="65" r="2.2" fill="#1e293b"/>
+              <circle cx="227" cy="65" r="2.2" fill="#1e293b"/>
+              <circle cx="220" cy="70" r="2.5" fill="#78350f"/>
+              <path d="M204 54 Q220 45 236 54 L232 58 L208 58 Z" fill="#0284c7"/>
+              <rect x="216" y="50" width="8" height="4" rx="2" fill="#fde047"/>
+              <path d="M196 94 Q200 82 220 82 Q240 82 244 94 Z" fill="#0284c7"/>
+              <polygon points="220,83 217,92 223,92" fill="#f43f5e"/>
+
+              <!-- 地勤電腦螢幕 -->
+              <rect x="262" y="68" width="32" height="22" rx="4" fill="#334155"/>
+              <rect x="265" y="71" width="26" height="15" rx="2" fill="#38bdf8"/>
+              <rect x="275" y="90" width="6" height="6" fill="#64748b"/>
+
+              <!-- Check-in 櫃檯主體 -->
+              <rect x="92" y="94" width="256" height="9" rx="4.5" fill="#ffffff"/>
+              <rect x="98" y="103" width="244" height="39" rx="6" fill="#38bdf8"/>
+              <rect x="98" y="114" width="244" height="8" fill="#fde047"/>
+              <rect x="180" y="125" width="80" height="12" rx="6" fill="#0284c7"/>
+              <text x="220" y="134" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">COUNTER 04</text>
+
+              <!-- 左側行李輸送帶與粉色行李箱 -->
+              <rect x="22" y="116" width="76" height="26" rx="6" fill="#475569"/>
+              <circle cx="36" cy="133" r="4" fill="#94a3b8"/>
+              <circle cx="60" cy="133" r="4" fill="#94a3b8"/>
+              <circle cx="84" cy="133" r="4" fill="#94a3b8"/>
+              <rect x="42" y="88" width="28" height="28" rx="6" fill="#fb7185"/>
+              <rect x="50" y="81" width="12" height="7" rx="2" stroke="#e11d48" stroke-width="2.5" fill="none"/>
+              <rect x="48" y="94" width="16" height="4" rx="2" fill="#ffe4e6"/>
+
+              <!-- 右側自助登機證列印機 -->
+              <rect x="352" y="86" width="44" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="360" y="94" width="28" height="14" rx="3" fill="#bae6fd"/>
+              <rect x="362" y="116" width="24" height="5" rx="2.5" fill="#1e293b"/>
+              <text x="374" y="133" text-anchor="middle" fill="#0284c7" font-size="7.5" font-weight="800">TICKET</text>
+            </svg>
+          </div>
+
+          <div id="resumeBanner" class="resume-banner">
+            <span class="resume-dot"></span>
+            <span id="resumeBannerText">暫停中：於 60 秒內再次起飛將延續同一次讀書</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-pill">
+              <div class="stat-pill-label">過去 24 小時累積</div>
+              <div class="stat-pill-value" id="home24hStat">0 分鐘</div>
+            </div>
+            <div class="stat-pill warm">
+              <div class="stat-pill-label">今日專注總時間</div>
+              <div class="stat-pill-value" id="homeTodayStat">0 分鐘</div>
+            </div>
+          </div>
+
+          <div class="section-label">1. 登機目的地（選填讀書科目）</div>
+          <div class="subject-row">
+            <input type="text" id="subjectInput" class="subject-input" placeholder="例如：英文單字、微積分（預設自由閱讀）" maxlength="20" />
+            <div class="subject-tags">
+              <button class="subj-chip" data-subj="閱讀">閱讀</button>
+              <button class="subj-chip" data-subj="英文">英文</button>
+              <button class="subj-chip" data-subj="專業">專業</button>
+            </div>
+          </div>
+
+          <div class="section-label">2. 選擇航程計時方式</div>
+          <div class="mode-tabs">
+            <button class="mode-tab active" data-mode="countup">
+              自由航程
+              <span class="sub">從 0 開始正計時</span>
+            </button>
+            <button class="mode-tab" data-mode="countdown">
+              定點航程
+              <span class="sub">自訂讀書時長</span>
+            </button>
+          </div>
+
+          <div id="countdownPicker" class="countdown-picker">
+            <div class="time-inputs">
+              <div class="time-field">
+                <input type="number" id="inputHours" min="0" max="23" value="0" />
+                <span>小時</span>
+              </div>
+              <div class="time-field">
+                <input type="number" id="inputMinutes" min="0" max="59" value="25" />
+                <span>分鐘</span>
+              </div>
+            </div>
+            <div class="preset-chips">
+              <button class="preset-chip" data-mins="25">25 分鐘</button>
+              <button class="preset-chip" data-mins="45">45 分鐘</button>
+              <button class="preset-chip" data-mins="60">1 小時</button>
+              <button class="preset-chip" data-mins="90">1.5 小時</button>
+              <button class="preset-chip" data-mins="120">2 小時</button>
+            </div>
+          </div>
+
+          <div class="section-label">3. 劃位選景・飛行畫面視角</div>
+          <div class="view-selector">
+            <button class="view-card active" data-view="topdown">
+              <div class="view-thumb thumb-topdown">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                  <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                </svg>
+              </div>
+              <div class="view-card-title">高空俯瞰視角</div>
+              <div class="view-card-desc">飛越河濱城市上空</div>
+            </button>
+
+            <button class="view-card" data-view="window">
+              <div class="view-thumb thumb-window">
+                <div class="thumb-window-pane"></div>
+              </div>
+              <div class="view-card-title">機艙舷窗視角</div>
+              <div class="view-card-desc">從窗外眺望前進風景</div>
+            </button>
+          </div>
+
+          <button class="takeoff-btn" id="startFlightBtn">
+            <span>🎫</span>
+            <span id="startFlightText">辦理報到・列印登機證</span>
+          </button>
+        </div>
+
+        <!-- 右側：飛機觀景窗 + 航班動態看板 + 隨身行李清單 -->
+        <div class="side-stack">
+          <div class="cute-card window-widget">
+            <div class="cabin-porthole day" id="cabinPorthole">
+              <div class="porthole-star" style="top:18px;left:22px;"></div>
+              <div class="porthole-star" style="top:32px;left:54px;animation-delay:0.6s;"></div>
+              <div class="porthole-star" style="top:50px;left:30px;animation-delay:1.1s;"></div>
+              <div class="porthole-cloud" style="top:24px;width:44px;height:14px;"></div>
+              <div class="porthole-cloud" style="top:48px;width:54px;height:16px;animation-delay:-3s;"></div>
+              <div class="porthole-wing"></div>
+            </div>
+            <div class="window-info">
+              <h4>🪟 候機室觀景窗</h4>
+              <p id="weatherDesc">晴朗好天氣，適合展開一趟專注閱讀旅程！</p>
+              <div class="weather-pills">
+                <button class="weather-btn active" data-sky="day">☀️ 白雲</button>
+                <button class="weather-btn" data-sky="sunset">🌇 夕陽</button>
+                <button class="weather-btn" data-sky="night">🌙 夜航</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cute-card">
+            <div class="board-header">
+              <div class="board-title">
+                <span>🛫 航班動態看板</span>
+                <span class="board-badge">最近紀錄</span>
+              </div>
+              <button id="boardViewAllBtn" style="border:none;background:none;color:var(--sky-deep);font-size:12px;font-weight:800;cursor:pointer;">飛行護照 ›</button>
+            </div>
+
+            <div class="flight-board">
+              <div class="flight-board-head">
+                <span>航程 / 科目</span>
+                <span>時長</span>
+                <span style="text-align:right;">狀態 / 出發</span>
+              </div>
+              <div id="homeFlightBoardRows"></div>
+            </div>
+          </div>
+
+          <div class="cute-card">
+            <div class="board-header">
+              <div class="board-title">
+                <span class="luggage-tag-hole"></span>
+                <span>🧳 隨身行李清單</span>
+                <span class="board-badge" id="todoProgressBadge">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="todo-input-row">
+              <input type="text" id="todoInput" class="todo-input" placeholder="新增登機前待辦（如：寫完第 3 回題庫）" maxlength="40" />
+              <button class="todo-add-btn" id="addTodoBtn">+ 放入</button>
+            </div>
+
+            <div class="todo-list" id="todoList"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ================= 登機證列印、蓋章與撕票過場 ================= -->
+  <div id="boardingPassOverlay">
+    <div class="printer-slot"></div>
+    <div class="boarding-pass-card">
+      <div class="bp-top">
+        <span class="bp-airline">✈ AEROFOCUS AIRLINES</span>
+        <span class="bp-class">BOARDING PASS</span>
+      </div>
+      <div class="bp-body">
+        <div class="bp-route">
+          <div>
+            <div class="bp-code">TPE</div>
+            <div class="bp-city">航廈報到櫃檯</div>
+          </div>
+          <div class="bp-plane-mid">✈ ───</div>
+          <div style="text-align:right;">
+            <div class="bp-code">SKY</div>
+            <div class="bp-city" id="bpDestCity">專注高空航線</div>
+          </div>
+        </div>
+
+        <div class="bp-grid">
+          <div>
+            <div class="bp-field-label">航程科目 / 任務</div>
+            <div class="bp-field-val" id="bpSubjectVal">自由閱讀</div>
+          </div>
+          <div>
+            <div class="bp-field-label">預計飛行時長</div>
+            <div class="bp-field-val" id="bpDurationVal">不限時正計時</div>
+          </div>
+          <div>
+            <div class="bp-field-label">座位視角</div>
+            <div class="bp-field-val" id="bpViewVal">高空俯瞰視角</div>
+          </div>
+          <div>
+            <div class="bp-field-label">登機門</div>
+            <div class="bp-field-val">GATE 04</div>
+          </div>
+        </div>
+
+        <div class="bp-stamp">BOARDED 准予登機</div>
+      </div>
+
+      <div class="bp-perforation">
+        <div class="bp-dash-line"></div>
+      </div>
+
+      <div class="bp-stub">
+        <div class="bp-barcode"></div>
+        <div class="bp-stub-text" id="bpStubFlightNo">FLIGHT AF-101</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 跑道與塔台過場動畫 ================= -->
+  <div id="transitionOverlay">
+    <canvas id="transitionCanvas" class="bg-canvas"></canvas>
+    <div class="transition-hud">
+      <div class="transition-badge" id="transitionBadge">RUNWAY 05R・TOWER CLEARED</div>
+      <div class="transition-text" id="transitionText">塔台准許起飛・跑道滑行加速中...</div>
+    </div>
+  </div>
+
+  <!-- ================= 飛行計時主畫面（保留原本樣式 + 全螢幕鍵） ================= -->
+  <section id="flightScreen" class="screen">
+    <canvas id="flightCanvas" class="bg-canvas"></canvas>
+
+    <div class="flight-hud">
+      <button class="flight-fs-btn" id="flightFullscreenBtn" title="切換全螢幕" aria-label="切換全螢幕">
+        <svg class="fs-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+
+      <div class="hud-left">
+        <div class="focus-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="hud-label">
+            <span id="currentTimerLabel">當前專注時間</span>
+            <span class="mode-pill" id="flightModeBadge">正計時</span>
+          </div>
+          <div class="hud-main-time" id="mainTimerDisplay">00:00:00</div>
+        </div>
+
+        <div>
+          <div class="hud-label">今日總時間</div>
+          <div class="hud-today-time" id="todayTotalDisplay">0 小時 0 分鐘</div>
+        </div>
+      </div>
+
+      <div class="hud-right-timeline">
+        <div class="timeline-track-wrapper">
+          <div class="timeline-track" id="timelineTrack"></div>
+          <div class="timeline-plane-marker" id="timelinePlaneMarker">
+            <span class="timeline-24h-label" id="timeline24hText">0 分鐘</span>
+            <svg class="timeline-plane-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+          </div>
+          <div class="timeline-caption">過去 24H</div>
+        </div>
+      </div>
+
+      <div id="arrivalBanner" class="arrival-banner">
+        <h3>已抵達預定航程！</h3>
+        <p>恭喜完成本次設定的專注讀書時間。</p>
+        <button class="arrival-btn" id="arrivalReturnBtn">降落並返回報到大廳</button>
+      </div>
+
+      <button class="pause-btn" id="pauseFlightBtn" title="暫停並返回機場" aria-label="暫停">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="4" height="14" rx="1.5"/>
+          <rect x="14" y="5" width="4" height="14" rx="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= 飛行護照與哩程本彈窗 ================= -->
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🛂 學習飛行護照與哩程本</h2>
+        <button class="modal-close" data-close="historyModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="passport-mileage-card">
+          <div class="pm-top">
+            <div>
+              <div style="font-size:11px;font-weight:700;opacity:0.9;">累計飛行總哩程（1 小時 = 600 km）</div>
+              <div class="pm-km" id="passportTotalKm">0 km</div>
+            </div>
+            <div class="pm-next" id="passportNextTarget">下一站：沖繩 600 km</div>
+          </div>
+          <div class="pm-bar">
+            <div class="pm-bar-fill" id="passportProgressFill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">🏅 航點海關紀念章</div>
+          <div class="stamps-grid" id="passportStampsGrid"></div>
+        </div>
+
+        <div class="heatmap-box">
+          <div class="section-label" style="margin-bottom:0;">☁️ 飛行熱度日曆（近 14 週）</div>
+          <div class="heatmap-grid" id="passportHeatmap"></div>
+        </div>
+
+        <div>
+          <div class="section-label">📋 歷史航程明細</div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 目標日期倒數設定彈窗 ================= -->
+  <div id="goalModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-header">
+        <h2>🎯 設定重要目標倒數</h2>
+        <button class="modal-close" data-close="goalModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="goal-form">
+          <label class="section-label" style="margin-bottom:0;">目標 / 考試名稱</label>
+          <input type="text" id="goalTitleInput" placeholder="例如：多益考試、學測、期末考" maxlength="16" />
+          <label class="section-label" style="margin-bottom:0;">目標日期</label>
+          <input type="date" id="goalDateInput" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+            <button class="action-btn" id="clearGoalBtn">清除</button>
+            <button class="action-btn primary" id="saveGoalBtn">儲存廣播</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 設定彈窗 ================= -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙ 航站設定與數據管理</h2>
+        <button class="modal-close" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-group-title">本地端數據備份</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>匯出讀書與護照數據</h4>
+              <p>將儲存在本機的所有讀書紀錄、待辦與設定下載為 JSON 檔。</p>
+            </div>
+            <button class="action-btn primary" id="exportDataBtn">匯出</button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>匯入備份數據</h4>
+              <p>選取先前的 JSON 備份檔，自動合併並還原至本機紀錄。</p>
+            </div>
+            <button class="action-btn" id="importDataBtn">匯入</button>
+            <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">背景儲存與同步狀態</div>
+          <div class="cloud-placeholder">
+            <span>資料目前皆儲存於手機/瀏覽器本地背景</span>
+            <span class="badge-offline">單機離線版</span>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>雲端線上同步</h4>
+              <p>預留擴充功能區，未來可支援跨裝置同步飛行紀錄。</p>
+            </div>
+            <span class="badge-offline">尚未啟用</span>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">進階選項</div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>清除所有本地紀錄</h4>
+              <p>刪除所有已儲存的讀書段落與時間統計（無法復原）。</p>
+            </div>
+            <button class="action-btn danger" id="clearDataBtn">清除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'aerofocus_data_v1';
+      const MERGE_WINDOW_MS = 60 * 1000;
+      const DAY_24H_MS = 24 * 60 * 60 * 1000;
+      const KM_PER_HOUR = 600;
+
+      const SESSION_COLORS = [
+        '#38bdf8', '#34d399', '#fbbf24', '#fb7185', '#a78bfa',
+        '#fb923c', '#2dd4bf', '#60a5fa', '#f472b6', '#a3e635'
+      ];
+
+      const DESTINATIONS = [
+        { city: '沖繩', icon: '🌺', km: 600 },
+        { city: '東京', icon: '🗼', km: 2100 },
+        { city: '首爾', icon: '🏯', km: 3500 },
+        { city: '雪梨', icon: '🦘', km: 7200 },
+        { city: '倫敦', icon: '🎡', km: 9800 },
+        { city: '冰島', icon: '🌌', km: 12000 }
+      ];
+
+      let state = loadState();
+      let timerInterval = null;
+      let resumeCountdownInterval = null;
+      let airportAnimId = null;
+      let transitionAnimId = null;
+      let flightAnimId = null;
+      let countdownFinished = false;
+      let isTransitioning = false;
+
+      function createDefaultState() {
+        return {
+          sessions: [],
+          todos: [
+            { id: 'todo_sample_1', text: '整理今日複習重點', done: false }
+          ],
+          activeFlight: null,
+          pausedState: null,
+          preferences: {
+            timerMode: 'countup',
+            viewMode: 'topdown',
+            countdownHours: 0,
+            countdownMinutes: 25,
+            colorIndex: 0,
+            goalTitle: '',
+            goalDate: ''
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            todos: Array.isArray(parsed.todos) ? parsed.todos : def.todos,
+            activeFlight: parsed.activeFlight || null,
+            pausedState: parsed.pausedState || null,
+            preferences: { ...def.preferences, ...(parsed.preferences || {}) }
+          };
+        } catch (err) {
+          console.error('讀取本地資料失敗:', err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('儲存本地資料失敗:', err);
+        }
+      }
+
+      const airportScreen = document.getElementById('airportScreen');
+      const flightScreen = document.getElementById('flightScreen');
+      const boardingPassOverlay = document.getElementById('boardingPassOverlay');
+      const transitionOverlay = document.getElementById('transitionOverlay');
+      const transitionBadge = document.getElementById('transitionBadge');
+      const transitionText = document.getElementById('transitionText');
+
+      const broadcastGreeting = document.getElementById('broadcastGreeting');
+      const streakBadge = document.getElementById('streakBadge');
+      const goalCountdownBtn = document.getElementById('goalCountdownBtn');
+
+      const resumeBanner = document.getElementById('resumeBanner');
+      const resumeBannerText = document.getElementById('resumeBannerText');
+      const home24hStat = document.getElementById('home24hStat');
+      const homeTodayStat = document.getElementById('homeTodayStat');
+      const subjectInput = document.getElementById('subjectInput');
+      const countdownPicker = document.getElementById('countdownPicker');
+      const inputHours = document.getElementById('inputHours');
+      const inputMinutes = document.getElementById('inputMinutes');
+      const startFlightBtn = document.getElementById('startFlightBtn');
+      const startFlightText = document.getElementById('startFlightText');
+
+      const cabinPorthole = document.getElementById('cabinPorthole');
+      const weatherDesc = document.getElementById('weatherDesc');
+      const homeFlightBoardRows = document.getElementById('homeFlightBoardRows');
+      const todoInput = document.getElementById('todoInput');
+      const addTodoBtn = document.getElementById('addTodoBtn');
+      const todoList = document.getElementById('todoList');
+      const todoProgressBadge = document.getElementById('todoProgressBadge');
+
+      const currentTimerLabel = document.getElementById('currentTimerLabel');
+      const flightModeBadge = document.getElementById('flightModeBadge');
+      const mainTimerDisplay = document.getElementById('mainTimerDisplay');
+      const todayTotalDisplay = document.getElementById('todayTotalDisplay');
+      const timelineTrack = document.getElementById('timelineTrack');
+      const timelinePlaneMarker = document.getElementById('timelinePlaneMarker');
+      const timeline24hText = document.getElementById('timeline24hText');
+      const pauseFlightBtn = document.getElementById('pauseFlightBtn');
+      const arrivalBanner = document.getElementById('arrivalBanner');
+      const arrivalReturnBtn = document.getElementById('arrivalReturnBtn');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const historyModal = document.getElementById('historyModal');
+      const goalModal = document.getElementById('goalModal');
+      const historyList = document.getElementById('historyList');
+      const exportDataBtn = document.getElementById('exportDataBtn');
+      const importDataBtn = document.getElementById('importDataBtn');
+      const importFileInput = document.getElementById('importFileInput');
+      const clearDataBtn = document.getElementById('clearDataBtn');
+      const toastEl = document.getElementById('toast');
+
+      const airportCanvas = document.getElementById('airportCanvas');
+      const transitionCanvas = document.getElementById('transitionCanvas');
+      const flightCanvas = document.getElementById('flightCanvas');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function pad(n) {
+        return String(Math.floor(n)).padStart(2, '0');
+      }
+
+      function formatHMS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        return `${pad(h)}:${pad(m)}:${pad(s)}`;
+      }
+
+      function formatHumanDuration(ms) {
+        const totalMin = Math.floor(Math.max(0, ms) / 60000);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h > 0) return `${h} 小時 ${m} 分鐘`;
+        if (m > 0) return `${m} 分鐘`;
+        const sec = Math.floor(Math.max(0, ms) / 1000);
+        return sec > 0 ? `${sec} 秒` : '0 分鐘';
+      }
+
+      function getDateKey(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function getSessionDurationInRange(session, rangeStart, rangeEnd, now) {
+        let sum = 0;
+        for (const seg of session.segments) {
+          const s = seg.start;
+          const e = seg.end ?? now;
+          const overlapStart = Math.max(s, rangeStart);
+          const overlapEnd = Math.min(e, rangeEnd);
+          if (overlapEnd > overlapStart) {
+            sum += overlapEnd - overlapStart;
+          }
+        }
+        return sum;
+      }
+
+      function getSessionTotalDuration(session, now) {
+        return getSessionDurationInRange(session, 0, Infinity, now);
+      }
+
+      function getAllTimeTotalMs(now) {
+        return state.sessions.reduce((acc, s) => acc + getSessionTotalDuration(s, now), 0);
+      }
+
+      function getTodayTotalMs(now) {
+        const startOfDay = new Date(now);
+        startOfDay.setHours(0, 0, 0, 0);
+        const dayStartMs = startOfDay.getTime();
+        return state.sessions.reduce(
+          (acc, s) => acc + getSessionDurationInRange(s, dayStartMs, now, now),
+          0
+        );
+      }
+
+      function getPast24hBreakdown(now) {
+        const cutoff = now - DAY_24H_MS;
+        const segments24h = [];
+        let totalMs = 0;
+
+        for (const s of state.sessions) {
+          const dur = getSessionDurationInRange(s, cutoff, now, now);
+          if (dur > 0) {
+            segments24h.push({ id: s.id, color: s.color, durationMs: dur });
+            totalMs += dur;
+          }
+        }
+        return { totalMs, segments24h };
+      }
+
+      function computeStreakDays(now) {
+        const dayTotals = new Map();
+        for (const s of state.sessions) {
+          for (const seg of s.segments) {
+            const dur = (seg.end ?? now) - seg.start;
+            if (dur > 0) {
+              const key = getDateKey(seg.start);
+              dayTotals.set(key, (dayTotals.get(key) || 0) + dur);
+            }
+          }
+        }
+        let streak = 0;
+        const cursor = new Date(now);
+        cursor.setHours(0, 0, 0, 0);
+        if (!dayTotals.has(getDateKey(cursor.getTime()))) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        while (dayTotals.has(getDateKey(cursor.getTime()))) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        return streak;
+      }
+
+      function getSessionById(id) {
+        return state.sessions.find(s => s.id === id) || null;
+      }
+
+      function isWithinMergeWindow(now = Date.now()) {
+        if (!state.pausedState) return false;
+        return (now - state.pausedState.pausedAt) < MERGE_WINDOW_MS;
+      }
+
+      function resizeCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      /* ================= 全螢幕切換功能 ================= */
+      function isFullscreenActive() {
+        return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function updateFullscreenIcons() {
+        const active = isFullscreenActive();
+        document.querySelectorAll('.fs-icon').forEach(svg => {
+          svg.innerHTML = active
+            ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+            : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+        });
+      }
+
+      async function toggleFullscreen() {
+        const el = document.documentElement;
+        try {
+          if (!isFullscreenActive()) {
+            if (el.requestFullscreen) await el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+            else showToast('可透過瀏覽器選單「加入主畫面」開啟全螢幕');
+          } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          }
+        } catch (err) {
+          showToast('此瀏覽器限制網頁全螢幕，建議「加入主畫面」使用');
+        }
+      }
+
+      /* ================= 機長廣播與觀景窗控制 ================= */
+      function updateBroadcastBar() {
+        const now = Date.now();
+        const todayMs = getTodayTotalMs(now);
+        const streak = computeStreakDays(now);
+        streakBadge.textContent = `🔥 連續 ${streak} 天`;
+
+        if (todayMs > 0) {
+          broadcastGreeting.textContent = `今日已累計飛行 ${formatHumanDuration(todayMs)}，繼續保持節奏！`;
+        } else {
+          broadcastGreeting.textContent = '歡迎來到雲端航站！準備好辦理登機了嗎？';
+        }
+
+        const { goalTitle, goalDate } = state.preferences;
+        if (goalTitle && goalDate) {
+          const target = new Date(goalDate + 'T00:00:00');
+          const todayStart = new Date(now);
+          todayStart.setHours(0, 0, 0, 0);
+          const diffDays = Math.ceil((target - todayStart) / DAY_24H_MS);
+          if (diffDays > 0) {
+            goalCountdownBtn.textContent = `🎯 距離 ${goalTitle} 還有 ${diffDays} 天`;
+          } else if (diffDays === 0) {
+            goalCountdownBtn.textContent = `🎯 今天就是 ${goalTitle}，加油！`;
+          } else {
+            goalCountdownBtn.textContent = `🎯 ${goalTitle} 已完成`;
+          }
+        } else {
+          goalCountdownBtn.textContent = '🎯 設定目標倒數';
+        }
+      }
+
+      function setWindowSky(skyMode) {
+        cabinPorthole.classList.remove('day', 'sunset', 'night');
+        cabinPorthole.classList.add(skyMode);
+        document.querySelectorAll('.weather-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.sky === skyMode);
+        });
+        if (skyMode === 'day') {
+          weatherDesc.textContent = '晴朗白雲好天氣，適合展開一趟專注閱讀旅程！';
+        } else if (skyMode === 'sunset') {
+          weatherDesc.textContent = '粉橘晚霞黃昏航線，在溫柔夕陽下靜心衝刺。';
+        } else {
+          weatherDesc.textContent = '深藍星空夜航模式，安靜無干擾的深夜自習室。';
+        }
+      }
+
+      function initAutoWindowSky() {
+        const hr = new Date().getHours();
+        if (hr >= 6 && hr < 16) setWindowSky('day');
+        else if (hr >= 16 && hr < 19) setWindowSky('sunset');
+        else setWindowSky('night');
+      }
+
+      /* ================= 首頁：航班動態看板 & 隨身行李清單 ================= */
+      function renderHomeFlightBoard() {
+        const now = Date.now();
+        homeFlightBoardRows.innerHTML = '';
+
+        const recentSessions = [...state.sessions]
+          .filter(s => getSessionTotalDuration(s, now) >= 1000)
+          .reverse()
+          .slice(0, 4);
+
+        if (recentSessions.length === 0) {
+          homeFlightBoardRows.innerHTML = '<div class="board-empty">尚無航班紀錄，在左側櫃檯辦理報到即可起飛 ✈</div>';
+          return;
+        }
+
+        recentSessions.forEach((s) => {
+          const firstStart = s.segments[0]?.start || now;
+          const d = new Date(firstStart);
+          const timeStr = `${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+          const subjLabel = s.subject ? `${timeStr} ${s.subject}` : `${timeStr} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+          const durMs = getSessionTotalDuration(s, now);
+
+          const row = document.createElement('div');
+          row.className = 'board-row';
+
+          const codeCol = document.createElement('div');
+          codeCol.className = 'board-flight-code';
+          const dot = document.createElement('span');
+          dot.className = 'board-dot';
+          dot.style.backgroundColor = s.color;
+          const label = document.createElement('span');
+          label.className = 'board-flight-text';
+          label.textContent = subjLabel;
+          codeCol.appendChild(dot);
+          codeCol.appendChild(label);
+
+          const timeCol = document.createElement('div');
+          timeCol.className = 'board-time';
+          timeCol.textContent = formatHumanDuration(durMs);
+
+          const rightCol = document.createElement('div');
+          rightCol.className = 'board-right-actions';
+
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'board-status';
+          statusBadge.textContent = '已抵達';
+
+          const relaunchBtn = document.createElement('button');
+          relaunchBtn.className = 'board-relaunch';
+          relaunchBtn.textContent = '出發 ✈';
+          relaunchBtn.title = '以此科目再次出發';
+          relaunchBtn.addEventListener('click', () => {
+            if (s.subject) subjectInput.value = s.subject;
+            startFlight();
+          });
+
+          rightCol.appendChild(statusBadge);
+          rightCol.appendChild(relaunchBtn);
+
+          row.appendChild(codeCol);
+          row.appendChild(timeCol);
+          row.appendChild(rightCol);
+          homeFlightBoardRows.appendChild(row);
+        });
+      }
+
+      function renderTodoList() {
+        todoList.innerHTML = '';
+        const doneCount = state.todos.filter(t => t.done).length;
+        todoProgressBadge.textContent = `${doneCount} / ${state.todos.length}`;
+
+        if (state.todos.length === 0) {
+          todoList.innerHTML = '<div class="board-empty" style="padding:10px;">行李箱空空的，新增今天的讀書小目標吧！</div>';
+          return;
+        }
+
+        for (const item of state.todos) {
+          const row = document.createElement('div');
+          row.className = `todo-item${item.done ? ' done' : ''}`;
+
+          const left = document.createElement('div');
+          left.className = 'todo-left';
+          left.addEventListener('click', () => {
+            item.done = !item.done;
+            saveState();
+            renderTodoList();
+          });
+
+          const check = document.createElement('div');
+          check.className = 'todo-check';
+          check.textContent = item.done ? '✓' : '';
+
+          const text = document.createElement('span');
+          text.className = 'todo-text';
+          text.textContent = item.text;
+
+          left.appendChild(check);
+          left.appendChild(text);
+
+          const actions = document.createElement('div');
+          actions.className = 'todo-actions';
+
+          if (item.done) {
+            const stamp = document.createElement('span');
+            stamp.className = 'stamp-ok';
+            stamp.textContent = 'OK';
+            actions.appendChild(stamp);
+          } else {
+            const flyBtn = document.createElement('button');
+            flyBtn.className = 'mini-fly-btn';
+            flyBtn.title = '帶著這項任務起飛';
+            flyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
+            flyBtn.addEventListener('click', () => {
+              subjectInput.value = item.text;
+              startFlight();
+            });
+            actions.appendChild(flyBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'mini-del-btn';
+          delBtn.title = '刪除';
+          delBtn.innerHTML = '&times;';
+          delBtn.addEventListener('click', () => {
+            state.todos = state.todos.filter(t => t.id !== item.id);
+            saveState();
+            renderTodoList();
+          });
+          actions.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          todoList.appendChild(row);
+        }
+      }
+
+      function addTodoItem() {
+        const val = todoInput.value.trim();
+        if (!val) return;
+        state.todos.unshift({
+          id: `todo_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          text: val,
+          done: false
+        });
+        todoInput.value = '';
+        saveState();
+        renderTodoList();
+      }
+
+      /* ================= 登機證列印 + 蓋章 + 撕票動畫 ================= */
+      function playBoardingPassSequence({ subject, mode, targetMs, viewMode, flightNo }, onComplete) {
+        document.getElementById('bpSubjectVal').textContent = subject || '自由閱讀';
+        document.getElementById('bpDestCity').textContent = subject || '專注高空航線';
+        document.getElementById('bpDurationVal').textContent =
+          mode === 'countdown' ? formatHumanDuration(targetMs) : '不限時正計時';
+        document.getElementById('bpViewVal').textContent =
+          viewMode === 'topdown' ? '高空俯瞰視角' : '機艙舷窗視角';
+        document.getElementById('bpStubFlightNo').textContent = `FLIGHT ${flightNo}`;
+
+        boardingPassOverlay.classList.remove('show', 'stamped', 'torn');
+        void boardingPassOverlay.offsetWidth;
+        boardingPassOverlay.classList.add('show');
+
+        setTimeout(() => {
+          boardingPassOverlay.classList.add('stamped');
+        }, 620);
+
+        setTimeout(() => {
+          boardingPassOverlay.classList.add('torn');
+        }, 1150);
+
+        setTimeout(() => {
+          boardingPassOverlay.classList.remove('show', 'stamped', 'torn');
+          if (onComplete) onComplete();
+        }, 1720);
+      }
+
+      /* ================= 跑道與塔台過場動畫（Canvas） ================= */
+      function stopRunwayTransitionCanvas() {
+        if (transitionAnimId) {
+          cancelAnimationFrame(transitionAnimId);
+          transitionAnimId = null;
+        }
+        if (transitionCanvas._onResize) {
+          window.removeEventListener('resize', transitionCanvas._onResize);
+          transitionCanvas._onResize = null;
+        }
+      }
+
+      function startRunwayTransitionCanvas(type, durationMs) {
+        stopRunwayTransitionCanvas();
+        let { ctx, w, h } = resizeCanvas(transitionCanvas);
+
+        const onResize = () => {
+          ({ ctx, w, h } = resizeCanvas(transitionCanvas));
+        };
+        window.addEventListener('resize', onResize);
+        transitionCanvas._onResize = onResize;
+
+        const stars = Array.from({ length: 42 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.45,
+          r: 0.7 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        const startTime = performance.now();
+
+        function draw(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / durationMs);
+          const t = now / 1000;
+
+          const sky = ctx.createLinearGradient(0, 0, 0, h);
+          sky.addColorStop(0, '#071126');
+          sky.addColorStop(0.38, '#142a4f');
+          sky.addColorStop(0.62, '#354569');
+          sky.addColorStop(0.73, '#9a5b58');
+          sky.addColorStop(0.78, '#d98a5b');
+          sky.addColorStop(1, '#0d1424');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+
+          for (const st of stars) {
+            const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2 + st.phase));
+            ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const horizonY = h * 0.72;
+          const vanishX = w * 0.52;
+
+          ctx.fillStyle = '#0f182c';
+          ctx.fillRect(0, horizonY - 22, w * 0.34, 24);
+          ctx.fillRect(w * 0.72, horizonY - 14, w * 0.28, 16);
+
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.55)';
+          for (let lx = 14; lx < w * 0.32; lx += 16) {
+            ctx.fillRect(lx, horizonY - 13, 9, 4);
+          }
+
+          const towerX = w * 0.22;
+          const towerW = Math.max(16, Math.min(26, w * 0.032));
+          const towerH = Math.max(95, Math.min(155, h * 0.2));
+
+          const towerGrad = ctx.createLinearGradient(towerX - towerW / 2, 0, towerX + towerW / 2, 0);
+          towerGrad.addColorStop(0, '#1e293b');
+          towerGrad.addColorStop(0.5, '#334155');
+          towerGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = towerGrad;
+          ctx.beginPath();
+          ctx.moveTo(towerX - towerW * 0.72, horizonY);
+          ctx.lineTo(towerX - towerW * 0.45, horizonY - towerH);
+          ctx.lineTo(towerX + towerW * 0.45, horizonY - towerH);
+          ctx.lineTo(towerX + towerW * 0.72, horizonY);
+          ctx.closePath();
+          ctx.fill();
+
+          const cabY = horizonY - towerH;
+          const cabW = towerW * 2.4;
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(towerX - cabW * 0.42, cabY + 4);
+          ctx.lineTo(towerX - cabW * 0.58, cabY - 24);
+          ctx.lineTo(towerX + cabW * 0.58, cabY - 24);
+          ctx.lineTo(towerX + cabW * 0.42, cabY + 4);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(towerX - cabW * 0.48, cabY - 17);
+          ctx.lineTo(towerX + cabW * 0.48, cabY - 17);
+          ctx.lineTo(towerX + cabW * 0.40, cabY - 5);
+          ctx.lineTo(towerX - cabW * 0.40, cabY - 5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(towerX - cabW * 0.62, cabY - 30, cabW * 1.24, 6);
+          ctx.fillRect(towerX - 2, cabY - 48, 4, 18);
+
+          ctx.save();
+          ctx.translate(towerX, cabY - 38);
+          const sweep = Math.sin(t * 2.8) * 0.65;
+          ctx.rotate(sweep);
+          const radarGrad = ctx.createLinearGradient(0, 0, 140, 0);
+          radarGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+          radarGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = radarGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(140, -18);
+          ctx.lineTo(140, 18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          const beacon = 0.35 + 0.65 * Math.abs(Math.sin(t * 4.5));
+          ctx.fillStyle = `rgba(244, 63, 94, ${beacon})`;
+          ctx.beginPath();
+          ctx.arc(towerX, cabY - 50, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0b1322';
+          ctx.fillRect(0, horizonY, w, h - horizonY);
+
+          const rwBottomLeft = w * 0.05;
+          const rwBottomRight = w * 0.99;
+          const rwTopLeft = vanishX - 20;
+          const rwTopRight = vanishX + 20;
+
+          const rwGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+          rwGrad.addColorStop(0, '#1e293b');
+          rwGrad.addColorStop(1, '#0f172a');
+          ctx.fillStyle = rwGrad;
+          ctx.beginPath();
+          ctx.moveTo(rwTopLeft, horizonY);
+          ctx.lineTo(rwTopRight, horizonY);
+          ctx.lineTo(rwBottomRight, h);
+          ctx.lineTo(rwBottomLeft, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rwTopLeft, horizonY);
+          ctx.lineTo(rwBottomLeft, h);
+          ctx.moveTo(rwTopRight, horizonY);
+          ctx.lineTo(rwBottomRight, h);
+          ctx.stroke();
+
+          const speedFactor = type === 'takeoff' ? (1.2 + progress * 3.8) : (2.6 - progress * 1.8);
+          const flowOffset = (t * speedFactor) % 1;
+          const numMarks = 10;
+
+          for (let i = 0; i < numMarks; i++) {
+            const rawP = ((i + flowOffset) / numMarks);
+            const p = rawP * rawP;
+            const nextP = Math.min(1, (rawP + 0.045) * (rawP + 0.045));
+
+            const y1 = horizonY + (h - horizonY) * p;
+            const y2 = horizonY + (h - horizonY) * nextP;
+
+            ctx.strokeStyle = `rgba(248, 250, 252, ${0.25 + p * 0.7})`;
+            ctx.lineWidth = 1.5 + p * 5;
+            ctx.beginPath();
+            ctx.moveTo(vanishX, y1);
+            ctx.lineTo(vanishX, y2);
+            ctx.stroke();
+
+            const lx = rwTopLeft + (rwBottomLeft - rwTopLeft) * p;
+            const rx = rwTopRight + (rwBottomRight - rwTopRight) * p;
+            const lightR = 1.6 + p * 3.6;
+
+            ctx.fillStyle = p > 0.65 ? 'rgba(251, 191, 36, 0.92)' : 'rgba(56, 189, 248, 0.9)';
+            ctx.beginPath();
+            ctx.arc(lx, y1, lightR, 0, Math.PI * 2);
+            ctx.arc(rx, y1, lightR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          let planeX = vanishX;
+          let planeY = horizonY;
+          let planeScale = 1;
+          let planePitch = 0;
+
+          if (type === 'takeoff') {
+            if (progress < 0.5) {
+              const p = progress / 0.5;
+              planeY = h * 0.86 - p * (h * 0.14);
+              planeScale = 1.25 - p * 0.35;
+            } else {
+              const p = (progress - 0.5) / 0.5;
+              const ease = p * p;
+              planeY = h * 0.72 - ease * (h * 0.48);
+              planeScale = 0.9 - ease * 0.42;
+              planePitch = -ease * 0.12;
+              if (progress > 0.58) {
+                transitionText.textContent = '離地爬升・進入高空專注巡航...';
+              }
+            }
+          } else {
+            const ease = 1 - Math.pow(1 - progress, 2);
+            planeY = h * 0.28 + ease * (h * 0.52);
+            planeScale = 0.48 + ease * 0.65;
+            planePitch = (1 - ease) * 0.06;
+          }
+
+          drawRunwayPlane(ctx, planeX, planeY, planeScale, planePitch, t, type);
+
+          if (progress < 1) {
+            transitionAnimId = requestAnimationFrame(draw);
+          }
+        }
+
+        transitionAnimId = requestAnimationFrame(draw);
+      }
+
+      function drawRunwayPlane(ctx, x, y, scale, pitch, t, type) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        const thrustAlpha = type === 'takeoff' ? 0.55 : 0.25;
+        ctx.fillStyle = `rgba(56, 189, 248, ${thrustAlpha})`;
+        ctx.beginPath();
+        ctx.ellipse(-26, 14, 7, 16, 0, 0, Math.PI * 2);
+        ctx.ellipse(26, 14, 7, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const wingY = 4 + pitch * 35;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(0, wingY - 4);
+        ctx.lineTo(-96, wingY + 10);
+        ctx.lineTo(-92, wingY + 15);
+        ctx.lineTo(0, wingY + 5);
+        ctx.lineTo(92, wingY + 15);
+        ctx.lineTo(96, wingY + 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(-34, -4);
+        ctx.lineTo(-32, 0);
+        ctx.lineTo(0, -4);
+        ctx.lineTo(32, 0);
+        ctx.lineTo(34, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(-26, wingY + 9, 7, 0, Math.PI * 2);
+        ctx.arc(26, wingY + 9, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 11, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.moveTo(-2.5, -6);
+        ctx.lineTo(0, -34);
+        ctx.lineTo(2.5, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        const strobe = Math.sin(t * 10) > 0.3 ? 1 : 0.3;
+        ctx.fillStyle = `rgba(239, 68, 68, ${strobe})`;
+        ctx.beginPath();
+        ctx.arc(-95, wingY + 12, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(34, 197, 94, ${strobe})`;
+        ctx.beginPath();
+        ctx.arc(95, wingY + 12, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function playRunwayTransition(type, durationMs, onMidpoint) {
+        if (type === 'takeoff') {
+          transitionBadge.textContent = 'RUNWAY 05R・TOWER CLEARED';
+          transitionText.textContent = '塔台准許起飛・跑道滑行加速中...';
+        } else {
+          transitionBadge.textContent = 'FINAL APPROACH・LANDING';
+          transitionText.textContent = '跑道降落中・即將返回雲端航站大廳';
+        }
+
+        transitionOverlay.classList.add('show');
+        startRunwayTransitionCanvas(type, durationMs);
+
+        setTimeout(() => {
+          if (onMidpoint) onMidpoint();
+        }, durationMs * 0.78);
+
+        setTimeout(() => {
+          transitionOverlay.classList.remove('show');
+          stopRunwayTransitionCanvas();
+          isTransitioning = false;
+        }, durationMs);
+      }
+
+      /* ================= 核心飛行計時邏輯 ================= */
+      function startFlight() {
+        if (isTransitioning) return;
+        const now = Date.now();
+        const mode = state.preferences.timerMode;
+        const viewMode = state.preferences.viewMode;
+        const subject = subjectInput.value.trim() || '自由閱讀';
+        let targetMs = 0;
+
+        if (mode === 'countdown') {
+          const hrs = Math.max(0, Math.min(23, parseInt(inputHours.value, 10) || 0));
+          const mins = Math.max(0, Math.min(59, parseInt(inputMinutes.value, 10) || 0));
+          targetMs = (hrs * 60 + mins) * 60 * 1000;
+          if (targetMs <= 0) {
+            showToast('請設定大於 0 分鐘的倒數時間');
+            return;
+          }
+          state.preferences.countdownHours = hrs;
+          state.preferences.countdownMinutes = mins;
+        }
+
+        isTransitioning = true;
+        let session = null;
+
+        if (isWithinMergeWindow(now)) {
+          session = getSessionById(state.pausedState.sessionId);
+          if (session) {
+            if (subjectInput.value.trim()) session.subject = subjectInput.value.trim();
+            if (mode === 'countdown' && session.mode === 'countdown' && session.targetMs > 0) {
+              const alreadyStudied = getSessionTotalDuration(session, now);
+              if (alreadyStudied < session.targetMs) {
+                targetMs = session.targetMs;
+              } else {
+                session.targetMs = alreadyStudied + targetMs;
+                targetMs = session.targetMs;
+              }
+            } else {
+              session.mode = mode;
+              session.targetMs = targetMs;
+            }
+            session.segments.push({ start: now, end: null });
+          }
+        }
+
+        if (!session) {
+          const color = SESSION_COLORS[state.preferences.colorIndex % SESSION_COLORS.length];
+          state.preferences.colorIndex = (state.preferences.colorIndex + 1) % SESSION_COLORS.length;
+          session = {
+            id: `sess_${now}_${Math.random().toString(36).slice(2, 7)}`,
+            subject,
+            color,
+            mode,
+            targetMs,
+            segments: [{ start: now, end: null }]
+          };
+          state.sessions.push(session);
+        }
+
+        state.pausedState = null;
+        state.activeFlight = {
+          sessionId: session.id,
+          segmentIndex: session.segments.length - 1,
+          mode,
+          targetMs,
+          viewMode
+        };
+        countdownFinished = false;
+        arrivalBanner.classList.remove('show');
+        saveState();
+
+        const flightNo = `AF-${100 + (state.sessions.length % 899)}`;
+
+        playBoardingPassSequence(
+          { subject: session.subject || subject, mode, targetMs, viewMode, flightNo },
+          () => {
+            playRunwayTransition('takeoff', 1650, () => {
+              showFlightScreen();
+            });
+          }
+        );
+      }
+
+      function pauseFlight(returnImmediately = false) {
+        if (isTransitioning && !returnImmediately) return;
+        const now = Date.now();
+        if (state.activeFlight) {
+          const session = getSessionById(state.activeFlight.sessionId);
+          if (session) {
+            const activeSeg = session.segments[state.activeFlight.segmentIndex];
+            if (activeSeg && activeSeg.end === null) {
+              activeSeg.end = now;
+            }
+          }
+
+          if (!countdownFinished) {
+            state.pausedState = {
+              sessionId: state.activeFlight.sessionId,
+              pausedAt: now,
+              mode: state.activeFlight.mode,
+              targetMs: state.activeFlight.targetMs
+            };
+          } else {
+            state.pausedState = null;
+          }
+
+          state.activeFlight = null;
+          saveState();
+        }
+
+        stopFlightLoop();
+
+        if (returnImmediately) {
+          showAirportScreen();
+        } else {
+          isTransitioning = true;
+          playRunwayTransition('landing', 1250, () => {
+            showAirportScreen();
+          });
+        }
+      }
+
+      function showAirportScreen() {
+        flightScreen.classList.remove('active');
+        airportScreen.classList.add('active');
+        stopFlightLoop();
+        startAirportCanvas();
+        updateHomeStats();
+        updateBroadcastBar();
+        renderHomeFlightBoard();
+        renderTodoList();
+        startResumeBannerWatcher();
+      }
+
+      function showFlightScreen() {
+        airportScreen.classList.remove('active');
+        flightScreen.classList.add('active');
+        stopAirportCanvas();
+        stopResumeBannerWatcher();
+
+        if (state.activeFlight) {
+          const session = getSessionById(state.activeFlight.sessionId);
+          const isCountdown = state.activeFlight.mode === 'countdown';
+          currentTimerLabel.textContent = session?.subject ? `當前專注・${session.subject}` : '當前專注時間';
+          flightModeBadge.textContent = isCountdown ? '倒數航程' : '自由正計時';
+        }
+
+        updateFlightHUD();
+        startFlightLoop();
+      }
+
+      function updateHomeStats() {
+        const now = Date.now();
+        const { totalMs } = getPast24hBreakdown(now);
+        const todayMs = getTodayTotalMs(now);
+        home24hStat.textContent = formatHumanDuration(totalMs);
+        homeTodayStat.textContent = formatHumanDuration(todayMs);
+      }
+
+      function startResumeBannerWatcher() {
+        stopResumeBannerWatcher();
+        const tick = () => {
+          const now = Date.now();
+          if (isWithinMergeWindow(now)) {
+            const leftSec = Math.ceil((MERGE_WINDOW_MS - (now - state.pausedState.pausedAt)) / 1000);
+            resumeBanner.classList.add('show');
+            resumeBannerText.textContent = `暫停未滿 1 分鐘：於 ${leftSec} 秒內重新起飛將合併為同一次讀書`;
+            startFlightText.textContent = '繼續本次讀書・列印登機證';
+          } else {
+            if (state.pausedState) {
+              state.pausedState = null;
+              saveState();
+            }
+            resumeBanner.classList.remove('show');
+            startFlightText.textContent = '辦理報到・列印登機證';
+          }
+          updateHomeStats();
+          updateBroadcastBar();
+        };
+        tick();
+        resumeCountdownInterval = setInterval(tick, 1000);
+      }
+
+      function stopResumeBannerWatcher() {
+        if (resumeCountdownInterval) {
+          clearInterval(resumeCountdownInterval);
+          resumeCountdownInterval = null;
+        }
+      }
+
+      /* ================= 飛行畫面 HUD 更新 ================= */
+      function updateFlightHUD() {
+        if (!state.activeFlight) return;
+        const now = Date.now();
+        const session = getSessionById(state.activeFlight.sessionId);
+        if (!session) return;
+
+        const sessionElapsedMs = getSessionTotalDuration(session, now);
+
+        if (state.activeFlight.mode === 'countdown') {
+          const remainingMs = Math.max(0, state.activeFlight.targetMs - sessionElapsedMs);
+          mainTimerDisplay.textContent = formatHMS(remainingMs);
+          if (remainingMs === 0 && !countdownFinished) {
+            countdownFinished = true;
+            const activeSeg = session.segments[state.activeFlight.segmentIndex];
+            if (activeSeg && activeSeg.end === null) {
+              activeSeg.end = now;
+            }
+            saveState();
+            arrivalBanner.classList.add('show');
+            if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+          }
+        } else {
+          mainTimerDisplay.textContent = formatHMS(sessionElapsedMs);
+        }
+
+        const todayMs = getTodayTotalMs(now);
+        todayTotalDisplay.textContent = formatHumanDuration(todayMs);
+
+        const { totalMs, segments24h } = getPast24hBreakdown(now);
+        timeline24hText.textContent = formatHumanDuration(totalMs);
+
+        const visualCeilingMs = Math.min(
+          DAY_24H_MS,
+          Math.max(60 * 60 * 1000, totalMs * 1.35)
+        );
+        const totalPercent = Math.min(100, (totalMs / visualCeilingMs) * 100);
+
+        timelineTrack.innerHTML = '';
+        for (const seg of segments24h) {
+          const segPct = (seg.durationMs / visualCeilingMs) * 100;
+          const el = document.createElement('div');
+          el.className = 'timeline-segment';
+          el.style.height = `${Math.max(segPct, 2)}%`;
+          el.style.backgroundColor = seg.color;
+          timelineTrack.appendChild(el);
+        }
+
+        const markerPos = Math.min(94, Math.max(6, totalPercent));
+        timelinePlaneMarker.style.bottom = `${markerPos}%`;
+      }
+
+      function startFlightLoop() {
+        stopFlightLoop();
+        let saveCounter = 0;
+        timerInterval = setInterval(() => {
+          updateFlightHUD();
+          saveCounter++;
+          if (saveCounter >= 3) {
+            saveState();
+            saveCounter = 0;
+          }
+        }, 500);
+        startFlightCanvas();
+      }
+
+      function stopFlightLoop() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        stopFlightCanvas();
+      }
+
+      /* ================= 首頁：亮色可愛雲端航站背景（Canvas） ================= */
+      function startAirportCanvas() {
+        stopAirportCanvas();
+        let { ctx, w, h } = resizeCanvas(airportCanvas);
+
+        const onResize = () => {
+          ({ ctx, w, h } = resizeCanvas(airportCanvas));
+        };
+        window.addEventListener('resize', onResize);
+        airportCanvas._onResize = onResize;
+
+        const clouds = Array.from({ length: 6 }, (_, i) => ({
+          x: (i / 6) * w,
+          y: h * (0.14 + (i % 3) * 0.08),
+          scale: 0.7 + (i % 3) * 0.25,
+          speed: 10 + (i % 4) * 4
+        }));
+
+        let lastTime = performance.now();
+
+        function drawCuteCloud(cx, cy, sc) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath();
+          ctx.arc(-26, 6, 20, 0, Math.PI * 2);
+          ctx.arc(0, -4, 28, 0, Math.PI * 2);
+          ctx.arc(28, 5, 21, 0, Math.PI * 2);
+          ctx.roundRect(-34, 4, 68, 22, 11);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function draw(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+
+          const floorY = h * 0.78;
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+          skyGrad.addColorStop(0, '#7dd3fc');
+          skyGrad.addColorStop(0.55, '#bae6fd');
+          skyGrad.addColorStop(1, '#fef9c3');
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, w, floorY);
+
+          for (const c of clouds) {
+            c.x += c.speed * dt;
+            if (c.x - 80 > w) c.x = -80;
+            drawCuteCloud(c.x, c.y, c.scale);
+          }
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 3;
+          const cols = Math.max(4, Math.floor(w / 160));
+          for (let i = 1; i < cols; i++) {
+            const x = (i / cols) * w;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, floorY);
+            ctx.stroke();
+          }
+
+          const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+          floorGrad.addColorStop(0, '#f8fafc');
+          floorGrad.addColorStop(1, '#e2e8f0');
+          ctx.fillStyle = floorGrad;
+          ctx.fillRect(0, floorY, w, h - floorY);
+
+          airportAnimId = requestAnimationFrame(draw);
+        }
+
+        airportAnimId = requestAnimationFrame(draw);
+      }
+
+      function stopAirportCanvas() {
+        if (airportAnimId) {
+          cancelAnimationFrame(airportAnimId);
+          airportAnimId = null;
+        }
+        if (airportCanvas._onResize) {
+          window.removeEventListener('resize', airportCanvas._onResize);
+          airportCanvas._onResize = null;
+        }
+      }
+
+      /* ================= 飛行中雙視角動態背景（河流不穿越住宅） ================= */
+      function createCityTile(size = 640) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const c = off.getContext('2d');
+
+        c.fillStyle = '#9c8675';
+        c.fillRect(0, 0, size, size);
+
+        let seed = 1337;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+
+        const blockSize = 80;
+        const cols = size / blockSize;
+        const rows = size / blockSize;
+        const RIVER_COL = 5;
+
+        const roofColors = [
+          '#d6c7b8', '#c8b6a6', '#b89f8d', '#a8907e',
+          '#8e7f78', '#c48f6e', '#7c8791', '#dfd3c5'
+        ];
+
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const bx = col * blockSize;
+            const by = r * blockSize;
+
+            if (col === RIVER_COL) {
+              c.fillStyle = '#6f8760';
+              c.fillRect(bx, by, blockSize, blockSize);
+              for (let t = 0; t < 5; t++) {
+                const isLeftBank = t % 2 === 0;
+                const tx = isLeftBank ? (bx + 6 + rand() * 10) : (bx + blockSize - 16 + rand() * 10);
+                const ty = by + 8 + rand() * (blockSize - 16);
+                c.fillStyle = t % 2 === 0 ? '#556e47' : '#819c70';
+                c.beginPath();
+                c.arc(tx, ty, 3.5 + rand() * 3, 0, Math.PI * 2);
+                c.fill();
+              }
+              continue;
+            }
+
+            c.fillStyle = '#6f6763';
+            c.fillRect(bx, by, blockSize, blockSize);
+
+            const padRoad = (col % 4 === 0 || r % 4 === 0) ? 9 : 5;
+            const ix = bx + padRoad;
+            const iy = by + padRoad;
+            const iw = blockSize - padRoad * 2;
+            const ih = blockSize - padRoad * 2;
+
+            const roll = rand();
+            if (roll < 0.14) {
+              c.fillStyle = '#6f8760';
+              c.fillRect(ix, iy, iw, ih);
+              for (let t = 0; t < 10; t++) {
+                c.fillStyle = t % 2 === 0 ? '#58704a' : '#7f996e';
+                c.beginPath();
+                c.arc(ix + 8 + rand() * (iw - 16), iy + 8 + rand() * (ih - 16), 4 + rand() * 5, 0, Math.PI * 2);
+                c.fill();
+              }
+            } else {
+              c.fillStyle = '#8b7b70';
+              c.fillRect(ix, iy, iw, ih);
+
+              const subCols = 2 + Math.floor(rand() * 2);
+              const subRows = 2 + Math.floor(rand() * 2);
+              const cw = iw / subCols;
+              const ch = ih / subRows;
+
+              for (let sr = 0; sr < subRows; sr++) {
+                for (let sc = 0; sc < subCols; sc++) {
+                  const mx = ix + sc * cw + 2;
+                  const my = iy + sr * ch + 2;
+                  const mw = cw - 4;
+                  const mh = ch - 4;
+                  if (mw < 6 || mh < 6) continue;
+
+                  c.fillStyle = 'rgba(35, 25, 20, 0.32)';
+                  c.fillRect(mx + 3, my + 3, mw, mh);
+
+                  c.fillStyle = roofColors[Math.floor(rand() * roofColors.length)];
+                  c.fillRect(mx, my, mw, mh);
+
+                  if (rand() > 0.45) {
+                    c.fillStyle = 'rgba(255, 255, 255, 0.18)';
+                    c.fillRect(mx + 3, my + 3, mw * 0.45, mh * 0.45);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        const riverCenterX = RIVER_COL * blockSize + blockSize * 0.5;
+        c.save();
+        c.beginPath();
+        for (let y = -10; y <= size + 10; y += 8) {
+          const rx = riverCenterX + Math.sin((y / size) * Math.PI * 2) * 7;
+          if (y === -10) c.moveTo(rx, y);
+          else c.lineTo(rx, y);
+        }
+        c.strokeStyle = '#8a9a7b';
+        c.lineWidth = 34;
+        c.lineCap = 'round';
+        c.stroke();
+
+        c.strokeStyle = '#537687';
+        c.lineWidth = 26;
+        c.stroke();
+
+        c.strokeStyle = 'rgba(186, 220, 235, 0.28)';
+        c.lineWidth = 8;
+        c.stroke();
+        c.restore();
+
+        for (let r = 0; r < rows; r += 4) {
+          const bridgeY = r * blockSize;
+          const bx = RIVER_COL * blockSize + 14;
+          const bw = blockSize - 28;
+          c.fillStyle = '#78716c';
+          c.fillRect(bx, bridgeY - 2, bw, 14);
+          c.fillStyle = '#d6d3d1';
+          c.fillRect(bx, bridgeY - 3, bw, 2);
+          c.fillRect(bx, bridgeY + 11, bw, 2);
+        }
+
+        c.strokeStyle = 'rgba(255, 240, 210, 0.26)';
+        c.lineWidth = 1.5;
+        c.setLineDash([8, 8]);
+        for (let i = 0; i < size; i += blockSize * 4) {
+          c.beginPath();
+          if (i !== RIVER_COL * blockSize) {
+            c.moveTo(i, 0);
+            c.lineTo(i, size);
+          }
+          c.moveTo(0, i);
+          c.lineTo(size, i);
+          c.stroke();
+        }
+        c.setLineDash([]);
+
+        return off;
+      }
+
+      function drawTopDownPlane(ctx, cx, cy, scale, bankAngle, t) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(bankAngle);
+        ctx.scale(scale, scale);
+
+        ctx.save();
+        ctx.translate(36, 42);
+        ctx.fillStyle = 'rgba(15, 10, 8, 0.22)';
+        drawPlaneSilhouette(ctx);
+        ctx.restore();
+
+        const wingGrad = ctx.createLinearGradient(-115, 0, 115, 0);
+        wingGrad.addColorStop(0, '#cbd5e1');
+        wingGrad.addColorStop(0.5, '#f8fafc');
+        wingGrad.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = wingGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -26);
+        ctx.lineTo(118, 22);
+        ctx.lineTo(114, 34);
+        ctx.lineTo(14, 14);
+        ctx.lineTo(-14, 14);
+        ctx.lineTo(-114, 34);
+        ctx.lineTo(-118, 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.roundRect(-52, -4, 14, 28, 6);
+        ctx.roundRect(38, -4, 14, 28, 6);
+        ctx.fill();
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(-50, -6, 10, 5);
+        ctx.fillRect(40, -6, 10, 5);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(0, 68);
+        ctx.lineTo(44, 92);
+        ctx.lineTo(41, 100);
+        ctx.lineTo(0, 90);
+        ctx.lineTo(-41, 100);
+        ctx.lineTo(-44, 92);
+        ctx.closePath();
+        ctx.fill();
+
+        const bodyGrad = ctx.createLinearGradient(-14, 0, 14, 0);
+        bodyGrad.addColorStop(0, '#cbd5e1');
+        bodyGrad.addColorStop(0.45, '#ffffff');
+        bodyGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -102);
+        ctx.bezierCurveTo(13, -96, 15, -62, 15, -35);
+        ctx.lineTo(14, 65);
+        ctx.bezierCurveTo(12, 92, 5, 105, 0, 110);
+        ctx.bezierCurveTo(-5, 105, -12, 92, -14, 65);
+        ctx.lineTo(-15, -35);
+        ctx.bezierCurveTo(-15, -62, -13, -96, 0, -102);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.moveTo(-7, -80);
+        ctx.quadraticCurveTo(0, -88, 7, -80);
+        ctx.lineTo(5, -75);
+        ctx.quadraticCurveTo(0, -80, -5, -75);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(-2.5, 68, 5, 38, 2.5);
+        ctx.fill();
+
+        const strobe = Math.sin(t * 5) > 0.75 ? 1 : 0.35;
+        ctx.fillStyle = `rgba(239, 68, 68, ${strobe})`;
+        ctx.beginPath();
+        ctx.arc(-116, 26, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(34, 197, 94, ${strobe})`;
+        ctx.beginPath();
+        ctx.arc(116, 26, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawPlaneSilhouette(ctx) {
+        ctx.beginPath();
+        ctx.moveTo(0, -100);
+        ctx.lineTo(14, -26);
+        ctx.lineTo(118, 22);
+        ctx.lineTo(114, 34);
+        ctx.lineTo(14, 14);
+        ctx.lineTo(12, 68);
+        ctx.lineTo(44, 92);
+        ctx.lineTo(41, 100);
+        ctx.lineTo(4, 94);
+        ctx.lineTo(0, 110);
+        ctx.lineTo(-4, 94);
+        ctx.lineTo(-41, 100);
+        ctx.lineTo(-44, 92);
+        ctx.lineTo(-12, 68);
+        ctx.lineTo(-14, 14);
+        ctx.lineTo(-114, 34);
+        ctx.lineTo(-118, 22);
+        ctx.lineTo(-14, -26);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function createWindowCityStrip(width = 960, height = 360) {
+        const off = document.createElement('canvas');
+        off.width = width;
+        off.height = height;
+        const c = off.getContext('2d');
+
+        const groundGrad = c.createLinearGradient(0, 0, 0, height);
+        groundGrad.addColorStop(0, '#9baab8');
+        groundGrad.addColorStop(0.25, '#8f8479');
+        groundGrad.addColorStop(0.65, '#7c7066');
+        groundGrad.addColorStop(1, '#645c56');
+        c.fillStyle = groundGrad;
+        c.fillRect(0, 0, width, height);
+
+        let seed = 4242;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+
+        for (let layer = 0; layer < 8; layer++) {
+          const y0 = (layer / 8) * height;
+          const rowH = height / 8;
+          const scale = 0.45 + (layer / 8) * 1.1;
+
+          c.fillStyle = `rgba(55, 52, 50, ${0.15 + layer * 0.04})`;
+          c.fillRect(0, y0, width, 2 * scale);
+
+          let x = 0;
+          while (x < width) {
+            const bw = (16 + rand() * 28) * scale;
+            const bh = (rowH - 4) * (0.55 + rand() * 0.42);
+            const r = rand();
+            if (r < 0.16) {
+              c.fillStyle = `rgba(92, 118, 86, ${0.35 + layer * 0.07})`;
+            } else if (r < 0.25) {
+              c.fillStyle = `rgba(92, 128, 145, ${0.35 + layer * 0.07})`;
+            } else {
+              const shades = ['#c9bdb0', '#b7a391', '#9c8a7d', '#d9cfc5', '#877d78'];
+              c.fillStyle = shades[Math.floor(rand() * shades.length)];
+            }
+            c.globalAlpha = 0.35 + (layer / 8) * 0.6;
+            c.fillRect(x + 2, y0 + 2, Math.min(bw, width - x - 3), bh);
+            x += bw + 4 * scale;
+          }
+        }
+        c.globalAlpha = 1;
+
+        c.strokeStyle = 'rgba(255, 232, 195, 0.22)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(0, height * 0.48);
+        c.bezierCurveTo(width * 0.33, height * 0.56, width * 0.66, height * 0.40, width, height * 0.48);
+        c.stroke();
+
+        return off;
+      }
+
+      let cachedCityTile = null;
+      let cachedWindowStrip = null;
+
+      function startFlightCanvas() {
+        stopFlightCanvas();
+        if (!cachedCityTile) cachedCityTile = createCityTile(640);
+        if (!cachedWindowStrip) cachedWindowStrip = createWindowCityStrip(960, 360);
+
+        let { ctx, w, h } = resizeCanvas(flightCanvas);
+
+        const onResize = () => {
+          ({ ctx, w, h } = resizeCanvas(flightCanvas));
+        };
+        window.addEventListener('resize', onResize);
+        flightCanvas._onResize = onResize;
+
+        const clouds = Array.from({ length: 10 }, () => ({
+          x: Math.random() * 1400,
+          y: Math.random() * 1000,
+          r: 45 + Math.random() * 85,
+          speed: 35 + Math.random() * 45,
+          alpha: 0.14 + Math.random() * 0.22
+        }));
+
+        let scrollY = 0;
+        let scrollX = 0;
+        let lastTime = performance.now();
+
+        function render(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          const t = now / 1000;
+          const viewMode = state.activeFlight ? state.activeFlight.viewMode : state.preferences.viewMode;
+
+          if (viewMode === 'topdown') renderTopDownView(ctx, w, h, dt, t);
+          else renderWindowView(ctx, w, h, dt, t);
+
+          flightAnimId = requestAnimationFrame(render);
+        }
+
+        function renderTopDownView(ctx, w, h, dt, t) {
+          const tileSize = cachedCityTile.width;
+          scrollY = (scrollY + 52 * dt) % tileSize;
+
+          const startY = scrollY - tileSize;
+          for (let y = startY; y < h; y += tileSize) {
+            for (let x = 0; x < w; x += tileSize) {
+              ctx.drawImage(cachedCityTile, x, y);
+            }
+          }
+
+          const atm = ctx.createLinearGradient(0, 0, w, 0);
+          atm.addColorStop(0, 'rgba(15, 20, 30, 0.45)');
+          atm.addColorStop(0.55, 'rgba(20, 18, 22, 0.18)');
+          atm.addColorStop(1, 'rgba(15, 20, 30, 0.38)');
+          ctx.fillStyle = atm;
+          ctx.fillRect(0, 0, w, h);
+
+          for (const cl of clouds) {
+            cl.y += (cl.speed * 1.9) * dt;
+            if (cl.y - cl.r > h) {
+              cl.y = -cl.r * 1.5;
+              cl.x = Math.random() * w;
+            }
+            const g = ctx.createRadialGradient(cl.x, cl.y, cl.r * 0.1, cl.x, cl.y, cl.r);
+            g.addColorStop(0, `rgba(255, 255, 255, ${cl.alpha})`);
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const planeX = w * 0.52 + Math.sin(t * 0.85) * 8;
+          const planeY = h * 0.56 + Math.cos(t * 1.1) * 5;
+          const bank = Math.sin(t * 0.85) * 0.035;
+          const scale = Math.min(1.1, Math.max(0.68, Math.min(w, h) / 620));
+          drawTopDownPlane(ctx, planeX, planeY, scale, bank, t);
+        }
+
+        function renderWindowView(ctx, w, h, dt, t) {
+          const wallGrad = ctx.createRadialGradient(w * 0.55, h * 0.48, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+          wallGrad.addColorStop(0, '#262f40');
+          wallGrad.addColorStop(0.55, '#151b26');
+          wallGrad.addColorStop(1, '#0b0f17');
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          const isLandscape = w > h;
+          const winW = isLandscape ? Math.min(w * 0.36, 390) : Math.min(w * 0.68, 320);
+          const winH = isLandscape ? Math.min(h * 0.72, 500) : Math.min(h * 0.58, 460);
+          const winX = isLandscape ? w * 0.54 - winW / 2 : w * 0.5 - winW / 2;
+          const winY = h * 0.5 - winH / 2;
+          const winR = Math.min(winW * 0.36, 125);
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+          ctx.shadowBlur = 32;
+          ctx.shadowOffsetY = 10;
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.roundRect(winX - 18, winY - 18, winW + 36, winH + 36, winR + 14);
+          ctx.fill();
+          ctx.restore();
+
+          const frameGrad = ctx.createLinearGradient(winX - 14, winY - 14, winX + winW + 14, winY + winH + 14);
+          frameGrad.addColorStop(0, '#475569');
+          frameGrad.addColorStop(0.5, '#1e293b');
+          frameGrad.addColorStop(1, '#334155');
+          ctx.fillStyle = frameGrad;
+          ctx.beginPath();
+          ctx.roundRect(winX - 10, winY - 10, winW + 20, winH + 20, winR + 8);
+          ctx.fill();
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(winX, winY, winW, winH, winR);
+          ctx.clip();
+
+          const horizonY = winY + winH * 0.44 + Math.sin(t * 0.6) * 2.5;
+          const skyGrad = ctx.createLinearGradient(0, winY, 0, horizonY);
+          skyGrad.addColorStop(0, '#3b78c2');
+          skyGrad.addColorStop(0.55, '#89b4dc');
+          skyGrad.addColorStop(1, '#dbe6ef');
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(winX, winY, winW, horizonY - winY + 2);
+
+          const stripW = cachedWindowStrip.width;
+          const stripH = winY + winH - horizonY + 8;
+          scrollX = (scrollX + 46 * dt) % stripW;
+
+          for (let sx = winX - scrollX; sx < winX + winW; sx += stripW) {
+            ctx.drawImage(cachedWindowStrip, sx, horizonY, stripW, stripH);
+          }
+
+          const hazeGrad = ctx.createLinearGradient(0, horizonY - 16, 0, horizonY + 42);
+          hazeGrad.addColorStop(0, 'rgba(219, 230, 239, 0)');
+          hazeGrad.addColorStop(0.45, 'rgba(219, 230, 239, 0.72)');
+          hazeGrad.addColorStop(1, 'rgba(219, 230, 239, 0)');
+          ctx.fillStyle = hazeGrad;
+          ctx.fillRect(winX, horizonY - 16, winW, 58);
+
+          for (const cl of clouds) {
+            cl.x -= (cl.speed * 1.45) * dt;
+            if (cl.x + cl.r < winX - 60) {
+              cl.x = winX + winW + cl.r + Math.random() * 120;
+              cl.y = winY + winH * (0.22 + Math.random() * 0.42);
+            }
+            const cy = winY + ((cl.y % (winH * 0.55)) + winH * 0.14);
+            const g = ctx.createRadialGradient(cl.x, cy, 6, cl.x, cy, cl.r * 0.9);
+            g.addColorStop(0, `rgba(255, 255, 255, ${cl.alpha + 0.18})`);
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(cl.x, cy, cl.r * 1.25, cl.r * 0.36, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const wingBounce = Math.sin(t * 2.1) * 1.8;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.moveTo(winX + winW * 0.42, winY + winH + 6);
+          ctx.lineTo(winX + winW + 10, winY + winH * 0.70 + wingBounce);
+          ctx.lineTo(winX + winW + 10, winY + winH * 0.79 + wingBounce);
+          ctx.lineTo(winX + winW * 0.65, winY + winH + 10);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(winX, winY, winW, winH, winR);
+          ctx.stroke();
+
+          const hudContrast = ctx.createLinearGradient(0, 0, w * 0.55, 0);
+          hudContrast.addColorStop(0, 'rgba(8, 12, 22, 0.62)');
+          hudContrast.addColorStop(1, 'rgba(8, 12, 22, 0)');
+          ctx.fillStyle = hudContrast;
+          ctx.fillRect(0, 0, w * 0.55, h);
+        }
+
+        flightAnimId = requestAnimationFrame(render);
+      }
+
+      function stopFlightCanvas() {
+        if (flightAnimId) {
+          cancelAnimationFrame(flightAnimId);
+          flightAnimId = null;
+        }
+        if (flightCanvas._onResize) {
+          window.removeEventListener('resize', flightCanvas._onResize);
+          flightCanvas._onResize = null;
+        }
+      }
+
+      /* ================= 飛行護照與哩程本渲染 ================= */
+      function renderPassportModal() {
+        const now = Date.now();
+        const allTimeMs = getAllTimeTotalMs(now);
+        const totalKm = Math.floor((allTimeMs / 3600000) * KM_PER_HOUR);
+
+        document.getElementById('passportTotalKm').textContent = `${totalKm.toLocaleString()} km`;
+
+        const nextDest = DESTINATIONS.find(d => totalKm < d.km);
+        if (nextDest) {
+          document.getElementById('passportNextTarget').textContent = `下一站：${nextDest.city} ${nextDest.km.toLocaleString()} km`;
+          const prevKm = DESTINATIONS[DESTINATIONS.indexOf(nextDest) - 1]?.km || 0;
+          const pct = Math.min(100, Math.max(4, ((totalKm - prevKm) / (nextDest.km - prevKm)) * 100));
+          document.getElementById('passportProgressFill').style.width = `${pct}%`;
+        } else {
+          document.getElementById('passportNextTarget').textContent = '已解鎖全部環球航點！';
+          document.getElementById('passportProgressFill').style.width = '100%';
+        }
+
+        const stampsGrid = document.getElementById('passportStampsGrid');
+        stampsGrid.innerHTML = '';
+        for (const d of DESTINATIONS) {
+          const unlocked = totalKm >= d.km;
+          const box = document.createElement('div');
+          box.className = `stamp-badge${unlocked ? ' unlocked' : ''}`;
+          box.innerHTML = `
+            <div class="stamp-icon">${unlocked ? d.icon : '🔒'}</div>
+            <div class="stamp-city">${d.city}</div>
+            <div class="stamp-req">${unlocked ? '已蓋章' : `${d.km} km`}</div>
+          `;
+          stampsGrid.appendChild(box);
+        }
+
+        const dayMap = new Map();
+        for (const s of state.sessions) {
+          for (const seg of s.segments) {
+            const dur = (seg.end ?? now) - seg.start;
+            if (dur > 0) {
+              const key = getDateKey(seg.start);
+              dayMap.set(key, (dayMap.get(key) || 0) + dur);
+            }
+          }
+        }
+        const heatmapEl = document.getElementById('passportHeatmap');
+        heatmapEl.innerHTML = '';
+        for (let i = 97; i >= 0; i--) {
+          const d = new Date(now - i * DAY_24H_MS);
+          const key = getDateKey(d.getTime());
+          const mins = (dayMap.get(key) || 0) / 60000;
+          const cell = document.createElement('div');
+          cell.className = 'heat-cell';
+          if (mins >= 180) cell.classList.add('l4');
+          else if (mins >= 90) cell.classList.add('l3');
+          else if (mins >= 30) cell.classList.add('l2');
+          else if (mins > 0) cell.classList.add('l1');
+          cell.title = `${key}：${Math.round(mins)} 分鐘`;
+          heatmapEl.appendChild(cell);
+        }
+
+        historyList.innerHTML = '';
+        const validSessions = [...state.sessions]
+          .filter(s => getSessionTotalDuration(s, now) >= 1000)
+          .reverse();
+
+        if (validSessions.length === 0) {
+          historyList.innerHTML = '<div class="empty-state">尚無飛行讀書紀錄，開始你的第一趟專注航程吧！</div>';
+          return;
+        }
+
+        for (const s of validSessions.slice(0, 60)) {
+          const firstStart = s.segments[0]?.start || now;
+          const lastEnd = s.segments[s.segments.length - 1]?.end || now;
+          const durMs = getSessionTotalDuration(s, now);
+
+          const startDate = new Date(firstStart);
+          const dateStr = `${startDate.getFullYear()}/${pad(startDate.getMonth() + 1)}/${pad(startDate.getDate())}`;
+          const timeRange = `${pad(startDate.getHours())}:${pad(startDate.getMinutes())} - ${pad(new Date(lastEnd).getHours())}:${pad(new Date(lastEnd).getMinutes())}`;
+
+          const item = document.createElement('div');
+          item.className = 'history-item';
+
+          const left = document.createElement('div');
+          left.className = 'history-left';
+
+          const bar = document.createElement('div');
+          bar.className = 'history-color';
+          bar.style.backgroundColor = s.color;
+
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+
+          const title = document.createElement('h4');
+          title.textContent = `${dateStr}・${s.subject || (s.mode === 'countdown' ? '定點倒數' : '自由正計時')}`;
+
+          const sub = document.createElement('p');
+          sub.textContent = `${timeRange}（共 ${s.segments.length} 段專注）`;
+
+          meta.appendChild(title);
+          meta.appendChild(sub);
+          left.appendChild(bar);
+          left.appendChild(meta);
+
+          const durEl = document.createElement('div');
+          durEl.className = 'history-duration';
+          durEl.textContent = formatHumanDuration(durMs);
+
+          item.appendChild(left);
+          item.appendChild(durEl);
+          historyList.appendChild(item);
+        }
+      }
+
+      /* ================= 匯出 / 匯入 ================= */
+      function exportData() {
+        const payload = {
+          app: 'AeroFocus',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          data: {
+            sessions: state.sessions,
+            todos: state.todos,
+            preferences: state.preferences
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const today = new Date();
+        a.href = url;
+        a.download = `aerofocus-passport-${today.getFullYear()}${pad(today.getMonth() + 1)}${pad(today.getDate())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已匯出飛行護照與讀書備份檔');
+      }
+
+      function handleImportFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const importedSessions = parsed?.data?.sessions || parsed?.sessions;
+            const importedTodos = parsed?.data?.todos || parsed?.todos;
+            if (!Array.isArray(importedSessions)) throw new Error('無效的資料格式');
+
+            const existingMap = new Map(state.sessions.map(s => [s.id, s]));
+            let addedCount = 0;
+
+            for (const s of importedSessions) {
+              if (!s || typeof s.id !== 'string' || !Array.isArray(s.segments)) continue;
+              const cleanSegments = s.segments
+                .filter(seg => typeof seg.start === 'number' && (typeof seg.end === 'number' || seg.end === null))
+                .map(seg => ({ start: seg.start, end: seg.end ?? seg.start }));
+              if (cleanSegments.length === 0) continue;
+
+              if (!existingMap.has(s.id)) {
+                existingMap.set(s.id, {
+                  id: s.id,
+                  subject: typeof s.subject === 'string' ? s.subject : '',
+                  color: typeof s.color === 'string' ? s.color : SESSION_COLORS[0],
+                  mode: s.mode === 'countdown' ? 'countdown' : 'countup',
+                  targetMs: typeof s.targetMs === 'number' ? s.targetMs : 0,
+                  segments: cleanSegments
+                });
+                addedCount++;
+              }
+            }
+
+            if (Array.isArray(importedTodos)) {
+              const todoIds = new Set(state.todos.map(t => t.id));
+              for (const t of importedTodos) {
+                if (t && typeof t.id === 'string' && typeof t.text === 'string' && !todoIds.has(t.id)) {
+                  state.todos.push({ id: t.id, text: t.text, done: Boolean(t.done) });
+                }
+              }
+            }
+
+            state.sessions = Array.from(existingMap.values()).sort(
+              (a, b) => (a.segments[0]?.start || 0) - (b.segments[0]?.start || 0)
+            );
+            saveState();
+            updateHomeStats();
+            updateBroadcastBar();
+            renderHomeFlightBoard();
+            renderTodoList();
+            showToast(`匯入成功！新增 ${addedCount} 筆飛行紀錄`);
+          } catch (err) {
+            showToast('匯入失敗：檔案格式不正確');
+          } finally {
+            importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ================= 事件綁定 ================= */
+      function bindEvents() {
+        document.querySelectorAll('.subj-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            subjectInput.value = chip.dataset.subj;
+          });
+        });
+
+        document.querySelectorAll('.mode-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const mode = tab.dataset.mode;
+            state.preferences.timerMode = mode;
+            countdownPicker.classList.toggle('show', mode === 'countdown');
+            saveState();
+          });
+        });
+
+        document.querySelectorAll('.preset-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const totalMins = parseInt(chip.dataset.mins, 10);
+            inputHours.value = Math.floor(totalMins / 60);
+            inputMinutes.value = totalMins % 60;
+          });
+        });
+
+        document.querySelectorAll('.view-card').forEach(card => {
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.view-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            state.preferences.viewMode = card.dataset.view;
+            saveState();
+          });
+        });
+
+        document.querySelectorAll('.weather-btn').forEach(btn => {
+          btn.addEventListener('click', () => setWindowSky(btn.dataset.sky));
+        });
+
+        startFlightBtn.addEventListener('click', startFlight);
+        pauseFlightBtn.addEventListener('click', () => pauseFlight(false));
+        arrivalReturnBtn.addEventListener('click', () => pauseFlight(false));
+
+        document.getElementById('homeFullscreenBtn').addEventListener('click', toggleFullscreen);
+        document.getElementById('flightFullscreenBtn').addEventListener('click', toggleFullscreen);
+        document.addEventListener('fullscreenchange', updateFullscreenIcons);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
+
+        addTodoBtn.addEventListener('click', addTodoItem);
+        todoInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') addTodoItem();
+        });
+
+        goalCountdownBtn.addEventListener('click', () => {
+          document.getElementById('goalTitleInput').value = state.preferences.goalTitle || '';
+          document.getElementById('goalDateInput').value = state.preferences.goalDate || '';
+          goalModal.classList.add('open');
+        });
+
+        document.getElementById('saveGoalBtn').addEventListener('click', () => {
+          state.preferences.goalTitle = document.getElementById('goalTitleInput').value.trim();
+          state.preferences.goalDate = document.getElementById('goalDateInput').value;
+          saveState();
+          updateBroadcastBar();
+          goalModal.classList.remove('open');
+          showToast('已更新機長廣播倒數目標');
+        });
+
+        document.getElementById('clearGoalBtn').addEventListener('click', () => {
+          state.preferences.goalTitle = '';
+          state.preferences.goalDate = '';
+          saveState();
+          updateBroadcastBar();
+          goalModal.classList.remove('open');
+        });
+
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+          settingsModal.classList.add('open');
+        });
+
+        const openPassport = () => {
+          renderPassportModal();
+          historyModal.classList.add('open');
+        };
+        document.getElementById('openHistoryBtn').addEventListener('click', openPassport);
+        document.getElementById('boardViewAllBtn').addEventListener('click', openPassport);
+
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.close).classList.remove('open');
+          });
+        });
+
+        [settingsModal, historyModal, goalModal].forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('open');
+          });
+        });
+
+        exportDataBtn.addEventListener('click', exportData);
+        importDataBtn.addEventListener('click', () => importFileInput.click());
+        importFileInput.addEventListener('change', handleImportFile);
+
+        clearDataBtn.addEventListener('click', () => {
+          if (confirm('確定要清除所有本地讀書紀錄嗎？建議先匯出備份。')) {
+            state = createDefaultState();
+            saveState();
+            updateHomeStats();
+            updateBroadcastBar();
+            renderHomeFlightBoard();
+            renderTodoList();
+            settingsModal.classList.remove('open');
+            showToast('已清除所有本地資料');
+          }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          saveState();
+          if (!document.hidden) {
+            if (state.activeFlight) updateFlightHUD();
+            else {
+              updateHomeStats();
+              updateBroadcastBar();
+              renderHomeFlightBoard();
+            }
+          }
+        });
+        window.addEventListener('beforeunload', saveState);
+      }
+
+      /* ================= 初始化 ================= */
+      function init() {
+        inputHours.value = state.preferences.countdownHours;
+        inputMinutes.value = state.preferences.countdownMinutes;
+
+        document.querySelectorAll('.mode-tab').forEach(t => {
+          t.classList.toggle('active', t.dataset.mode === state.preferences.timerMode);
+        });
+        countdownPicker.classList.toggle('show', state.preferences.timerMode === 'countdown');
+
+        document.querySelectorAll('.view-card').forEach(c => {
+          c.classList.toggle('active', c.dataset.view === state.preferences.viewMode);
+        });
+
+        initAutoWindowSky();
+        bindEvents();
+
+        if (state.activeFlight && getSessionById(state.activeFlight.sessionId)) {
+          showFlightScreen();
+        } else {
+          state.activeFlight = null;
+          showAirportScreen();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
